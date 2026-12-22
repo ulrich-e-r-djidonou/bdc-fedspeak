@@ -2,6 +2,8 @@
 
 Le ton des communiqués de la Banque du Canada déplace-t-il les marchés, au-delà de la décision de taux ? Étude d'événement sur 143 annonces, de janvier 2009 à décembre 2026.
 
+Point de départ : [Wang, Zhang et Han (2026)](https://www.bankofcanada.ca/2026/04/sparks-at-bank-article-2026-10/), de la Banque du Canada, notent le ton de ces communiqués avec un modèle de langage, sans tester son effet sur les prix.
+
 ## Résultats (données arrêtées au 9 décembre 2026)
 
 - **Les annonces déplacent les taux.** Le rendement à 2 ans varie 1,8 fois plus qu'un jour ordinaire, et 1,6 fois lors des statu quo.

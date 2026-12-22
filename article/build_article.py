@@ -34,7 +34,7 @@ from docx.oxml.ns import qn  # noqa: E402
 from docx.shared import Cm, Pt, RGBColor  # noqa: E402
 
 from docx_helpers import (ajouter_toc, nouveau_document, paragraphe, sauvegarder,  # noqa: E402
-                          section_majeure, tableau_depuis_lignes, titre, typographie_francaise)
+                          tableau_depuis_lignes, titre, typographie_francaise)
 
 from commun import FIGURES, GEL_LEXIQUE, RESULTS, charger_annonces, nombre_fr  # noqa: E402
 from panneau import charger_tons  # noqa: E402
@@ -136,9 +136,15 @@ def styler(doc) -> None:
             s.element.rPr.rFonts.attrib.pop(qn(f"w:{attribut}"), None)
         s.paragraph_format.space_before = Pt(14 if niveau == 2 else 0)
         s.paragraph_format.space_after = Pt(6)
+    # Porté par le style : un saut placé dans un paragraphe vide donne une page blanche quand la page est pleine.
+    doc.styles["Heading 1"].paragraph_format.page_break_before = True
     for section in doc.sections:
         section.left_margin = section.right_margin = Cm(2.5)
         section.top_margin = section.bottom_margin = Cm(2.3)
+
+
+def section_majeure(doc, texte: str):
+    return titre(doc, texte, 1)
 
 
 def legende(doc, texte: str, avec_suivant: bool = False) -> None:
@@ -150,17 +156,17 @@ def legende(doc, texte: str, avec_suivant: bool = False) -> None:
         r.font.size, r.font.color.rgb = Pt(9.5), RGBColor(0x55, 0x55, 0x55)
 
 
-def figure(doc, fichier: str, texte: str, description: str) -> None:
+def figure(doc, fichier: str, texte: str, description: str, largeur: float = 16) -> None:
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.keep_with_next = True
     p.paragraph_format.space_after = Pt(2)
-    image = p.add_run().add_picture(str(FIGURES / fichier), width=Cm(16))
+    image = p.add_run().add_picture(str(FIGURES / fichier), width=Cm(largeur))
     image._inline.docPr.set("descr", description)
     legende(doc, texte)
 
 
-def tableau(doc, texte: str, lignes: list[list[str]], largeurs: list[float], note: str = "") -> None:
+def tableau(doc, texte: str, lignes: list[list[str]], largeurs: list[float], note: str = ""):
     legende(doc, texte, avec_suivant=True)
     t = tableau_depuis_lignes(doc, lignes, style="Light List Accent 1")
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -184,12 +190,16 @@ def tableau(doc, texte: str, lignes: list[list[str]], largeurs: list[float], not
                 for r in p.runs:
                     r.font.size = Pt(9.5)
     legende(doc, note or " ")
+    return t
 
 
 def reference(doc, texte: str, lien: str) -> None:
     p = paragraphe(doc, texte + " ")
+    # Les titres anglais gardent leur ponctuation : pas d'espace avant « : » ou « ? ».
+    p.runs[0].text = texte.replace("'", "’") + " "
+    p.runs[0].font.size = Pt(10)
     p.paragraph_format.left_indent, p.paragraph_format.first_line_indent = Cm(1), Cm(-1)
-    p.paragraph_format.space_after = Pt(5)
+    p.paragraph_format.space_after, p.paragraph_format.line_spacing = Pt(4), 1.0
     rid = doc.part.relate_to(
         lien, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink", is_external=True)
     h = OxmlElement("w:hyperlink")
@@ -200,7 +210,9 @@ def reference(doc, texte: str, lien: str) -> None:
     couleur.set(qn("w:val"), "1757AC")
     souligne = OxmlElement("w:u")
     souligne.set(qn("w:val"), "single")
-    rpr.extend([couleur, souligne])
+    corps = OxmlElement("w:sz")
+    corps.set(qn("w:val"), "20")
+    rpr.extend([couleur, corps, souligne])
     t = OxmlElement("w:t")
     t.text = lien
     run.extend([rpr, t])
@@ -261,6 +273,8 @@ def rediger(d: dict):
         f"n'améliore pas non plus la prévision de la décision suivante. Ces résultats remplacent la note descriptive "
         f"de mai 2026, dont plusieurs chiffres étaient faux (annexe A)."))
     ajouter_toc(doc)
+    # Hors de la table, sinon celle-ci se cite elle-même.
+    next(q for q in doc.paragraphs if q.text == "Table des matières").style = "TOC Heading"
 
     # 1 ----------------------------------------------------------------------
     section_majeure(doc, "1. Question et réponse")
@@ -285,15 +299,21 @@ def rediger(d: dict):
          f"Erreur de prévision : {n(reqm['marche_lexique'], 1)} pb avec le lexique, {n(reqm['marche'], 1)} sans"],
     ], [5.6, 5.2, 5.4], "pb : points de base. GoC : obligations du gouvernement du Canada.")
     paragraphe(doc, (
+        "Le point de départ est une étude de la Banque du Canada. Wang, Zhang et Han (2026) y notent le ton des "
+        "communiqués de 2002 à 2025 avec un modèle de langage. Ce ton tend à monter pendant les resserrements et à baisser "
+        "pendant les assouplissements. Après l'annonce, les économistes des courtiers ajustent en général le leur dans le "
+        "même sens. Les auteurs ne testent pas l'effet du ton sur les prix. C'est ce que fait cet article."))
+    paragraphe(doc, (
         "Les travaux canadiens donnent des repères. Feunou et coll. (2017) étudient les annonces de 2006 à 2016 : un "
         "changement de ton inattendu déplace le rendement à 10 ans de 2 points de base, contre 7 pour une variation "
         "inattendue du taux directeur. Hendry et Madeley (2010) trouvent, sur 2002-2008, que certains thèmes des "
         "communiqués touchent les rendements au-delà de la surprise de taux. Ehrmann et Talmi (2020) associent les "
         "changements de formulation à une volatilité plus forte. Soosalu (2025) mesure les surprises de 2002 à 2022 "
         "dans une fenêtre de 30 minutes et rejette, pour les années récentes, l'idée que la Banque révèle au marché "
-        "une information privée sur l'économie."))
+        "une information privée sur l'économie. Sekkel, Stern et Zhang (2025) trouvent que les communications de la Banque "
+        "comptent davantage pour les taux courts, celles de la Réserve fédérale pour les taux longs et la bourse."))
     paragraphe(doc, (
-        "Cet article ajoute une mesure du ton apprise sans aucune donnée canadienne et une comparaison systématique "
+        "Cet article ajoute aussi une mesure du ton apprise sans aucune donnée canadienne et une comparaison systématique "
         "avec des jours ordinaires. Les tests et la règle de décision ont été fixés par écrit avant toute estimation "
         "sur les marchés ; l'historique du dépôt en garde la date."))
 
@@ -456,7 +476,7 @@ def rediger(d: dict):
     figure(doc, "courbe_specifications.png",
            f"Figure 5. Effet du ton sur le 2 ans dans {len(s2)} spécifications. En bas, les choix retenus dans chacune.",
            "Courbe des estimations triées, avec les choix de mesure, de contrôles, de fenêtre et d'échantillon.")
-    titre(doc, "4.4 Un message monétaire, pas une information sur l'économie", 2)
+    titre(doc, "4.4 Taux et bourse vont en sens contraire autour des annonces", 2)
     c = stat["correlation"]
     paragraphe(doc, (
         f"Autour des annonces, la surprise de taux et la bourse vont en sens contraire : leur corrélation est de "
@@ -475,7 +495,7 @@ def rediger(d: dict):
         f"réagissent aux mêmes nouvelles. Soosalu (2025) trouve des indices en ce sens pour le Canada."))
     figure(doc, "taux_et_bourse.png",
            "Figure 6. Surprise de taux et bourse autour des annonces, puis comparaison avec 5 000 tirages de jours ordinaires.",
-           "Nuage de points des surprises de taux et de la bourse, et distribution placebo de leur corrélation.")
+           "Nuage de points des surprises de taux et de la bourse, et distribution placebo de leur corrélation.", 13.5)
     g, u, x = effets["GoC_10Y"], effets["USDCAD"], effets["TSX"]
     paragraphe(doc, (
         f"Le contraste entre annonces et jours ordinaires donne aussi l'effet d'une surprise de la Banque (Rigobon et "
@@ -524,10 +544,11 @@ def rediger(d: dict):
         "L'absence d'effet détecté peut venir du marché. Si les investisseurs prévoient le message aussi bien que la "
         "décision, le ton n'a plus rien à leur apprendre le jour venu."))
     paragraphe(doc, (
-        f"Elle peut aussi venir de la mesure, et cette piste me paraît sérieuse. Une fois retiré ce que la décision et le "
-        f"ton précédent laissaient prévoir, la corrélation entre les deux mesures tombe de {n(comp['accord_brut'])} à "
-        f"{n(comp['accord_sur_la_nouveaute'])}. Elles s'accordent sur le cycle, pas sur la nouveauté d'un communiqué. Or "
-        f"c'est la nouveauté qui devrait déplacer les prix. Un tel bruit rapproche les estimations de zéro."))
+        f"Elle peut aussi venir de la mesure, et cette piste me paraît sérieuse. La corrélation entre les deux mesures est "
+        f"de {n(comp['accord_brut'])}. Xu et Vilán (2026) obtiennent 0,49, à l'échelle mondiale, entre un lexique et un "
+        f"modèle de langage appliqués aux mêmes discours. Une fois retiré ce que la décision et le ton précédent laissaient "
+        f"prévoir, la mienne tombe à {n(comp['accord_sur_la_nouveaute'])}. Les deux mesures s'accordent sur le cycle, "
+        f"beaucoup moins sur la nouveauté d'un communiqué. Or c'est la nouveauté qui devrait déplacer les prix. Un tel bruit rapproche les estimations de zéro."))
     paragraphe(doc, (
         f"L'annonce du {date_fr(avril10)} en est l'exemple. Le 2 ans monte de {n(fen.loc[avril10, 'GoC_2Y_j1'], 0)} points de "
         f"base, le plus fort mouvement de tous les statu quo. Une phrase explique sans doute ce mouvement : « it is "
@@ -544,8 +565,8 @@ def rediger(d: dict):
     titre(doc, "5.2 Limites", 2)
     fomc = int(ann["fomc_fenetre"].sum())
     paragraphe(doc, (
-        f"La fenêtre de deux jours capte tout ce qui se passe entre la veille et le lendemain. {fomc} annonces ont une "
-        f"décision de la Réserve fédérale dans leur fenêtre, surtout en 2025 et 2026 ; les retirer ne change pas les "
+        f"La fenêtre de deux jours capte tout ce qui se passe entre la veille et le lendemain. Pour {fomc} annonces, une "
+        f"décision de la Réserve fédérale tombe dans cette fenêtre, surtout en 2025 et 2026 ; les retirer ne change pas les "
         f"conclusions. Des données intrajournalières réduiraient ce bruit et rendraient détectables des effets plus "
         f"petits."))
     paragraphe(doc, (
@@ -561,7 +582,9 @@ def rediger(d: dict):
     # Références ---------------------------------------------------------------
     section_majeure(doc, "Références")
     for texte, lien in [
-        ("Bauer, M. D. et Swanson, E. T. (2023). An Alternative Explanation for the \"Fed Information Effect\". American "
+        ("Apel, M. et Blix Grimaldi, M. (2014). How Informative Are Central Bank Minutes? Review of Economics, 65(1), 53-76.",
+         "https://doi.org/10.1515/roe-2014-0104"),
+        ("Bauer, M. D. et Swanson, E. T. (2023). An Alternative Explanation for the “Fed Information Effect”. American "
          "Economic Review, 113(3), 664-700.", "https://doi.org/10.1257/aer.20201220"),
         ("Clark, T. E. et West, K. D. (2007). Approximately normal tests for equal predictive accuracy in nested models. "
          "Journal of Econometrics, 138(1), 291-311.", "https://doi.org/10.1016/j.jeconom.2006.05.023"),
@@ -575,33 +598,37 @@ def rediger(d: dict):
          "du Canada, document de travail 2010-31.", "https://ideas.repec.org/p/bca/bocawp/10-31.html"),
         ("Jarociński, M. et Karadi, P. (2020). Deconstructing Monetary Policy Surprises: The Role of Information Shocks. "
          "American Economic Journal: Macroeconomics, 12(2), 1-43.", "https://doi.org/10.1257/mac.20180090"),
+        ("Picault, M. et Renault, T. (2017). Words are not all created equal: A new measure of ECB communication. Journal of "
+         "International Money and Finance, 79, 136-156.", "https://doi.org/10.1016/j.jimonfin.2017.09.005"),
         ("Rigobon, R. et Sack, B. (2004). The impact of monetary policy on asset prices. Journal of Monetary Economics, "
          "51(8), 1553-1575.", "https://doi.org/10.1016/j.jmoneco.2004.02.004"),
+        ("Sekkel, R., Stern, H. et Zhang, X. (2025). Money Talks: How Foreign and Domestic Monetary Policy Communications "
+         "Move Financial Markets. Banque du Canada, document de travail du personnel 2025-33.",
+         "https://doi.org/10.34989/swp-2025-33"),
         ("Shah, A. et coll. (2025). Words That Unite The World: A Unified Framework for Deciphering Central Bank "
          "Communications. NeurIPS 2025, Datasets and Benchmarks. Données sous licence CC BY-NC-SA 4.0.",
          "https://arxiv.org/abs/2505.17048v2"),
         ("Soosalu, M. (2025). Three Essays on Monetary Economics in Canada. Thèse de doctorat, Université Carleton, "
          "chapitre 3 et annexe B.",
          "https://carleton.scholaris.ca/server/api/core/bitstreams/f8397687-5afb-4943-9b92-2bb284508e19/content"),
+        ("Wang, A., Zhang, X. et Han, X. (2026). Measuring how financial sector economists respond to the tone of Bank of "
+         "Canada communications. Banque du Canada, Sparks at Bank, avril.",
+         "https://www.bankofcanada.ca/2026/04/sparks-at-bank-article-2026-10/"),
+        ("Xu, W. et Vilán, D. (2026). Assessing Monetary Policy Globally: Evidence from LLMs and Semi-structural Models. "
+         "FEDS Notes, Réserve fédérale américaine, 9 octobre.",
+         "https://www.federalreserve.gov/econres/notes/feds-notes/"
+         "assessing-monetary-policy-globally-evidence-from-llms-and-semi-structural-models-20261009.html"),
     ]:
         reference(doc, texte, lien)
-    legende(doc, "Les résultats attribués à Bauer et Swanson, Ehrmann et Talmi, Feunou et coll. et Hendry et Madeley sont "
-                 "repris de leurs résumés publiés.")
-    paragraphe(doc, "Lexique adapté de :", gras=True).paragraph_format.space_before = Pt(8)
-    for texte, lien in [
-        ("Apel, M. et Blix Grimaldi, M. (2014). How Informative Are Central Bank Minutes? Review of Economics, 65(1), 53-76.",
-         "https://doi.org/10.1515/roe-2014-0104"),
-        ("Picault, M. et Renault, T. (2017). Words are not all created equal: A new measure of ECB communication. Journal of "
-         "International Money and Finance, 79, 136-156.", "https://doi.org/10.1016/j.jimonfin.2017.09.005"),
-    ]:
-        reference(doc, texte, lien)
-
+    legende(doc, "Les résultats attribués à Bauer et Swanson, Ehrmann et Talmi, Feunou et coll., Hendry et Madeley et "
+                 "Sekkel et coll. sont repris de leurs résumés publiés. Le lexique est adapté d'Apel et Blix Grimaldi (2014) "
+                 "et de Picault et Renault (2017).")
     # Annexes ------------------------------------------------------------------
     section_majeure(doc, "Annexe A. Ce que cet article corrige")
     paragraphe(doc, (
         "La note descriptive de mai 2026 portait sur 127 communiqués. Un audit du code a montré que certains de ses "
         "chiffres étaient faux. Le détail technique se trouve dans docs/corrections.md."))
-    tableau(doc, "Tableau A1. Principales corrections", [
+    t = tableau(doc, "Tableau A1. Principales corrections", [
         ["Sujet", "Note de mai 2026", "Correction"],
         ["Date des décisions", "Taux lu le jour de l'annonce, alors qu'il change le lendemain depuis 2022",
          "18 variations de taux sur 127 étaient fausses et une manquait"],
@@ -618,6 +645,7 @@ def rediger(d: dict):
          "Comptées une fois ; 17 scores sur 132 bougent de plus de 0,2"],
         ["Apel et Blix Grimaldi (2014)", "Titre d'un document de travail antérieur", "How Informative Are Central Bank Minutes?"],
     ], [4.0, 5.9, 6.3])
+    t.rows[-1].cells[2].paragraphs[0].runs[0].text = "How Informative Are Central Bank Minutes?"
 
     section_majeure(doc, "Annexe B. Ton moyen par année")
     t = tons.assign(annee=tons["date"].dt.year)
@@ -631,12 +659,13 @@ def rediger(d: dict):
             "Décisions prises aux annonces à date fixe seulement ; les deux baisses hors calendrier de mars 2020, de 50 points "
             "de base chacune, n'y sont pas.")
 
-    section_majeure(doc, "Annexe C. Reproduire l'étude")
+    p = section_majeure(doc, "Annexe C. Reproduire l'étude")
+    p.paragraph_format.page_break_before, p.paragraph_format.space_before = False, Pt(20)
     paragraphe(doc, (
         "Le code, les données publiques et les résultats se trouvent à l'adresse "
         "https://github.com/ulrich-e-r-djidonou/bdc-fedspeak. Le plan d'analyse est dans docs/plan_analyse.md, avec la "
-        "liste des analyses ajoutées après coup. Les phrases annotées et les indices boursiers sont téléchargés à "
-        "l'exécution, car leurs licences ne permettent pas de les republier avec le code."))
+        "liste des analyses ajoutées après coup. Les phrases annotées (licence CC BY-NC-SA 4.0) et les indices boursiers "
+        "de Yahoo Finance sont téléchargés à l'exécution : leurs conditions diffèrent de la licence MIT du dépôt."))
     return doc
 
 
