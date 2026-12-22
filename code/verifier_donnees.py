@@ -4,8 +4,8 @@ verifier_donnees.py
 Contrôles qui échouent bruyamment, avant toute publication automatique :
 
   1. le sens de chaque décision concorde avec le titre du communiqué ;
-  2. aucune annonce nouvelle n'a perdu son texte (onze l'avaient perdu sans
-     que rien ne le signale, voir docs/corrections.md) ;
+  2. aucune annonce n'a perdu son texte (onze l'avaient perdu sans que rien
+     ne le signale, voir docs/corrections.md) ;
   3. chaque communiqué a ses deux mesures du ton ;
   4. le calendrier de la Réserve fédérale couvre la dernière annonce.
 
@@ -19,13 +19,6 @@ import pandas as pd
 
 from commun import MARKET, PROCESSED, charger_annonces, console_utf8
 
-# Textes que l'extraction de mai 2026 a manqués. La liste doit se vider au
-# premier passage du nouveau 01_scrape_boc.py ; elle ne doit jamais s'allonger.
-TEXTES_CONNUS_MANQUANTS = {
-    "2013-04-17", "2013-07-17", "2013-10-23", "2015-01-21", "2015-04-15", "2015-07-15",
-    "2015-10-21", "2016-01-20", "2016-04-13", "2016-07-13", "2016-10-19",
-}
-
 
 def controler(annonces: pd.DataFrame, ton: pd.DataFrame, supervise: pd.DataFrame,
               fomc: pd.Series) -> list[str]:
@@ -35,10 +28,9 @@ def controler(annonces: pd.DataFrame, ton: pd.DataFrame, supervise: pd.DataFrame
     if len(faux):
         problemes.append(f"décision contraire au titre : {faux['date'].dt.date.tolist()}")
 
-    sans_texte = set(annonces.loc[~annonces["texte"], "date"].dt.strftime("%Y-%m-%d"))
-    nouveaux = sorted(sans_texte - TEXTES_CONNUS_MANQUANTS)
-    if nouveaux:
-        problemes.append(f"texte perdu pour : {nouveaux}")
+    sans_texte = sorted(annonces.loc[~annonces["texte"], "date"].dt.strftime("%Y-%m-%d"))
+    if sans_texte:
+        problemes.append(f"texte perdu pour : {sans_texte}")
 
     avec_texte = set(annonces.loc[annonces["texte"], "date"])
     for nom, table in (("lexique", ton), ("ton supervisé", supervise)):

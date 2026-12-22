@@ -90,7 +90,7 @@ def main() -> None:
     # filtrer : garder uniquement les communiqués avec contenu substantiel
     df_kept = df[df["word_count"] >= 100].sort_values("date").reset_index(drop=True)
     # Une annonce sans texte ne disparaît pas en silence : elle est listée, et
-    # verifier_donnees.py échoue si la liste s'allonge.
+    # verifier_donnees.py échoue tant que la liste n'est pas vide.
     manquants = df[df["word_count"] < 100].sort_values("date")
     manquants[["date", "title", "word_count", "url"]].to_csv(
         MANQUANTS, index=False, encoding="utf-8"
