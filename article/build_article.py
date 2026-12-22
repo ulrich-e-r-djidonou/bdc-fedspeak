@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import sys
+from importlib import import_module
 from pathlib import Path
 
 import numpy as np
@@ -61,6 +62,7 @@ def rassembler() -> dict:
     chocs = pd.read_csv(RESULTS / "chocs_par_annonce.csv", parse_dates=["date"])
     chocs["meme_sens"] = np.sign(chocs["surprise_taux"]) == np.sign(chocs["surprise_bourse"])
     fen = pd.read_csv(ICI.parent / "data" / "processed" / "fenetres_evenement.csv", parse_dates=["date"])
+    variantes = import_module("05d_specifications").variantes_de_ton()
     return {
         "ann": ann, "tons": tons, "chocs": chocs, "fen": fen,
         "evt": lire("etude_evenement.csv"), "vol": lire("volatilite.csv").set_index(["groupe", "variable"]),
@@ -68,18 +70,25 @@ def rassembler() -> dict:
         "texte": lire("changement_texte.csv").set_index("variable"),
         "valid": lire("validation_ton.json"), "info": lire("chocs_information.json"),
         "prev": lire("prevision.json"), "comp": lire("complements.json"),
+        "hasard": lire("specifications_hasard.json"),
+        "recomptes": int(((variantes["lexique"] - variantes["publie"]).abs() > 0.2).sum()),
     }
 
 
 def controler(d: dict) -> None:
     """Chaque constat rédigé dans le texte, sous forme vérifiable."""
-    evt, vol, info, prev = d["evt"], d["vol"], d["info"], d["prev"]
+    evt, vol, info, prev, spec = d["evt"], d["vol"], d["info"], d["prev"], d["spec"]
     rob = info["robustesse_correlation"]
+    toutes, sup, sup_us = (d["hasard"][k] for k in ("toutes", "ton_supervise", "ton_supervise_avec_etats_unis"))
+    s2 = spec[spec["variable"] == "GoC_2Y"].sort_values("b")["ton"]
+    dix = evt[evt["variable"] == "GoC_10Y"].set_index("ton")
     cw = prev["hors_echantillon"]["clark_west"]
     constats = {
         "aucun des huit tests, même sans correction": len(evt) == 8 and (evt["p_perm"] > 0.05).all(),
-        "les deux mesures donnent des signes opposés partout": all(
-            g["b"].prod() < 0 for _, g in evt.groupby("variable")),
+        "signes opposés sur trois marchés sur quatre": sum(
+            g["b"].prod() < 0 for _, g in evt.groupby("variable")) == 3,
+        "2 pb sur le 10 ans : détectables, exclus par le lexique, pas par le ton supervisé":
+            dix["emd"].max() < 2 and dix.loc["lexique", "ic_haut"] < 2 <= dix.loc["supervise", "ic_haut"],
         "aucune interaction après Holm": (d["cond"]["p_holm"] > 0.05).all(),
         "le 2 ans bouge plus, statu quo compris": (vol.loc[[("toutes", "GoC_2Y"), ("statu_quo", "GoC_2Y")], "p"] < 0.01).all(),
         "la bourse ne bouge pas plus": vol.loc[("toutes", "TSX"), "p"] > 0.10,
@@ -87,12 +96,18 @@ def controler(d: dict) -> None:
         "... portée par les changements de taux": rob["changement"]["p"] < 0.05 < rob["statu_quo"]["p"],
         "ton sans lien avec les chocs": all(c["p"] > 0.05 for c in info["ton_et_chocs"]),
         "ton inutile hors échantillon": cw["marche_lexique"]["p"] > 0.10 and cw["marche_supervise"]["p"] > 0.10,
-        "aucune spécification à 5 % sur le 2 ans": (d["spec"].query("variable == 'GoC_2Y'")["p"] > 0.05).all(),
+        "spécifications : pas plus que le hasard": toutes["p"] > 0.10,
+        "... sauf pour le ton supervisé, dans le sens attendu":
+            sup["p"] < 0.10 and sup["dont_sens_attendu"] == sup["sous_5_pct"] >= 0.9 * toutes["sous_5_pct"],
+        "... et plus rien avec les marchés américains": sup_us["p"] > 0.10,
+        "sans la surprise de taux, même conclusion": (spec.query("controles == 'decision_us'")["p"] < 0.05).mean() < 0.05,
+        "2 ans : le lexique et ses variantes en bas, le ton supervisé en haut":
+            not s2.head(20).isin(["supervise", "prospectif"]).any() and s2.tail(20).isin(["supervise", "prospectif"]).all(),
         "changement de texte : rien après Holm": (d["texte"]["p_holm"] > 0.05).all(),
         "avril 2010, plus fort mouvement d'un statu quo":
             d["fen"].query("decision_bp == 0").set_index("date")["GoC_2Y_j1"].abs().idxmax() == pd.Timestamp("2010-04-20"),
         "deux hausses après le gel": (d["ann"].query("date > @GEL_LEXIQUE and decision_bp > 0").shape[0]) == 2,
-        "onze textes manquants": int((~d["ann"]["texte"]).sum()) == 11,
+        "aucun texte manquant": bool(d["ann"]["texte"].all()),
     }
     faux = [k for k, v in constats.items() if not v]
     if faux:
@@ -115,6 +130,10 @@ def intervalle(bas: float, haut: float, dec: int) -> str:
 
 def valeur_p(p: float) -> str:
     return "< 0,001" if p < 0.001 else n(p, 3 if p < 0.10 else 2)
+
+
+def p_egal(p: float) -> str:
+    return "p < 0,001" if p < 0.001 else f"p = {valeur_p(p)}"
 
 
 def date_fr(d: pd.Timestamp) -> str:
@@ -268,7 +287,8 @@ def rediger(d: dict):
         f"déplacent les taux, même quand le taux directeur ne change pas : le rendement à 2 ans varie alors "
         f"{n(v2sq['rapport'], 1)} fois plus qu'en temps ordinaire. Le ton n'explique pas ces mouvements. Aucun des "
         f"huit tests fixés d'avance ne détecte d'effet, que le ton soit mesuré par un lexique ou par un modèle "
-        f"entraîné sur des phrases annotées par des humains. Un effet inférieur à environ {n(np.mean(emd2), 1)} "
+        f"entraîné sur des phrases annotées par des humains. Le modèle donne un indice d'effet dans le sens attendu, "
+        f"mais cet indice s'efface quand on tient compte des marchés américains. Un effet inférieur à environ {n(np.mean(emd2), 1)} "
         f"points de base par écart-type de ton resterait toutefois invisible avec des données quotidiennes. Le ton "
         f"n'améliore pas non plus la prévision de la décision suivante. Ces résultats remplacent la note descriptive "
         f"de mai 2026, dont plusieurs chiffres étaient faux (annexe A)."))
@@ -290,7 +310,7 @@ def rediger(d: dict):
         ["Les annonces déplacent-elles les marchés ?",
          "Oui pour les taux et le dollar. Aucun écart mesurable pour la bourse.",
          f"Le 2 ans varie {n(v2['rapport'], 1)} fois plus qu'un jour ordinaire"],
-        ["Le ton explique-t-il ces mouvements ?", "Aucun effet détecté",
+        ["Le ton explique-t-il ces mouvements ?", "Aucun effet détecté ; un indice fragile avec le ton supervisé",
          f"0 test sur 8 ; effet détectable sur le 2 ans : {n(emd2[0], 1)} à {n(emd2[1], 1)} pb"],
         ["Les annonces renseignent-elles surtout sur l'état de l'économie ?",
          "Non, moins qu'une journée ordinaire",
@@ -330,9 +350,11 @@ def rediger(d: dict):
         "mesurée par l'écart entre la première observation qui suit l'annonce et la dernière qui la précède. Son "
         "sens est ensuite comparé au titre du communiqué. Les 143 décisions passent ce contrôle."))
     paragraphe(doc, (
-        f"Le texte manque pour {int((~ann['texte']).sum())} annonces, dont les deux baisses de 2015 : l'extraction "
-        f"automatique avait retenu l'avis de conférence de presse à la place du communiqué. Les tests sur le ton "
-        f"portent sur {int(evt['n'].iloc[0])} annonces, car la première n'a pas de communiqué précédent."))
+        f"Onze communiqués de 2013 à 2016, dont ceux des deux baisses de 2015, manquaient aux premières estimations : "
+        f"l'extraction automatique avait retenu l'avis de conférence de presse à leur place. Ils ont été récupérés le "
+        f"22 décembre 2026 et toutes les estimations ont été refaites. L'issue des huit tests principaux n'a pas changé ; "
+        f"la section 5.2 dit ce qui a bougé. Les tests sur le ton portent sur {int(evt['n'].iloc[0])} annonces, car la "
+        f"première n'a pas de communiqué précédent."))
     titre(doc, "2.2 Marchés", 2)
     paragraphe(doc, (
         "Les rendements canadiens (bons du Trésor de 1 à 12 mois, obligations à 2, 5 et 10 ans) et le taux de change "
@@ -367,7 +389,7 @@ def rediger(d: dict):
         f"Le modèle reste imparfait, mais la tâche est difficile : deux annotateurs humains ne s'accordent que sur 78 % "
         f"des phrases canadiennes (Shah et coll., 2025, p. 162)."))
     figure(doc, "tone_vs_rate.png",
-           "Figure 1. Taux cible et ton des communiqués, 2009-2026. Un point par communiqué dont le texte est disponible.",
+           "Figure 1. Taux cible et ton des communiqués, 2009-2026. Un point par communiqué.",
            "Trois cadres superposés : taux cible, score du lexique et ton supervisé de 2009 à 2026.")
     titre(doc, "2.4 Ce que le lexique lit mal : l'automne 2026", 2)
     paragraphe(doc, (
@@ -404,7 +426,8 @@ def rediger(d: dict):
         "on donne le plus petit effet que l'étude pouvait voir."))
     paragraphe(doc, (
         "Les erreurs-types sont corrigées de l'hétéroscédasticité (HC3). Les valeurs p viennent de 4 999 permutations "
-        "(Freedman et Lane, 1983), parce que quelques annonces portent des variations extrêmes."))
+        "(Freedman et Lane, 1983), parce que quelques annonces portent des variations extrêmes. Permuter toutes les "
+        "spécifications à la fois indique aussi combien d'entre elles passeraient 5 % si le ton n'avait aucun effet."))
     titre(doc, "3.3 Comparaison avec des jours ordinaires", 2)
     paragraphe(doc, (
         "Un mouvement observé le jour d'une annonce peut n'avoir aucun rapport avec elle. Les annonces sont donc "
@@ -427,7 +450,7 @@ def rediger(d: dict):
         f"contre {n(v2['et_ordinaires'], 1)} lors de jours ordinaires comparables. Le rapport est de "
         f"{n(v2['rapport'], 1)}. Il reste de {n(v2sq['rapport'], 1)} pour les {int(v2sq['n'])} statu quo (p < 0,001). Il y "
         f"a donc une nouvelle à expliquer même quand le taux ne change pas. La bourse fait exception : elle ne bouge "
-        f"pas plus qu'un autre jour (rapport de {n(tsx['rapport'])}, p = {valeur_p(tsx['p'])})."))
+        f"pas plus qu'un autre jour (rapport de {n(tsx['rapport'])}, {p_egal(tsx['p'])})."))
     figure(doc, "volatilite_annonces.png",
            "Figure 3. Variabilité des marchés autour des annonces, rapportée à celle de jours ordinaires. Les valeurs "
            "affichées sont significatives au seuil de 5 %.",
@@ -447,40 +470,60 @@ def rediger(d: dict):
     tem = comp["temoin_surprise_3_mois"]["GoC_2Y"]
     paragraphe(doc, (
         f"Aucun des huit tests ne passe le seuil, même avant correction : la plus petite valeur p est de "
-        f"{n(evt['p_perm'].min())}. Les deux mesures donnent d'ailleurs des signes opposés sur chaque marché. Le ton "
+        f"{n(evt['p_perm'].min())}. Les deux mesures donnent des signes opposés sur trois marchés sur quatre. Le ton "
         f"ajoute au plus {n(100 * evt['r2_ajoute_ton'].max(), 1)} point de pourcentage à la variance expliquée."))
     paragraphe(doc, (
         f"La même régression repère pourtant la surprise de taux. Une hausse de 1 point de base du bon à 3 mois est "
-        f"associée à une hausse de {n(tem['b'], 1)} point de base du 2 ans (p = {valeur_p(tem['p'])}). L'absence "
+        f"associée à une hausse de {n(tem['b'], 1)} point de base du 2 ans ({p_egal(tem['p'])}). L'absence "
         f"d'effet du ton ne vient donc pas d'un modèle aveugle."))
     paragraphe(doc, (
         f"La règle de décision conduit à écrire qu'aucun effet n'est détecté. L'étude pouvait voir un effet d'au moins "
         f"{n(emd2[0], 1)} points de base sur le 2 ans et {n(emd10[0], 1)} sur le 10 ans. Les 2 points de base que "
-        f"Feunou et coll. (2017) rapportent pour le 10 ans se trouvent à cette limite. Leur fenêtre est plus courte et "
-        f"leur unité de ton est différente ; les deux résultats ne se contredisent pas."))
+        f"Feunou et coll. (2017) rapportent pour le 10 ans dépassent ce seuil. L'intervalle du lexique les exclut ; celui "
+        f"du ton supervisé les contient de justesse. Leur fenêtre est plus courte et leur unité de ton est différente, ce "
+        f"qui limite la comparaison."))
     figure(doc, "effet_du_ton.png",
            "Figure 4. Effet d'un écart-type de ton, avec intervalle de confiance à 95 %.",
            "Huit estimations et leurs intervalles, tous contenant zéro.")
-    titre(doc, "4.3 Le constat tient dans les autres spécifications", 2)
-    signif = int((spec["p"] < 0.05).sum())
+    titre(doc, "4.3 Un indice fragile dans les autres spécifications", 2)
+    H, Hs, Hu = (d["hasard"][k] for k in ("toutes", "ton_supervise", "ton_supervise_avec_etats_unis"))
+    janv15 = pd.Timestamp("2015-01-21")
     paragraphe(doc, (
-        f"Six mesures du ton, deux fenêtres, cinq jeux de contrôles et trois échantillons donnent {len(s2)} "
-        f"estimations par marché. Sur les {len(spec)} estimations, {signif} passent le seuil de 5 % sans correction, "
-        f"soit {pc(signif / len(spec), 1)}. Aucune ne concerne le 2 ans, où l'effet va de {n(s2['b'].min(), 1, True)} à "
-        f"{n(s2['b'].max(), 1, True)} points de base. La mesure compte plus que les contrôles : les valeurs les plus "
-        f"basses viennent surtout du lexique d'origine, les plus hautes du ton supervisé. Retirer la surprise de taux, "
-        f"qui pourrait absorber une partie du message, ne change pas la conclusion."))
+        f"Six mesures du ton, deux fenêtres, cinq jeux de contrôles et trois échantillons donnent {len(s2)} estimations "
+        f"par marché, soit {len(spec)} en tout. Parmi elles, {H['sous_5_pct']} passent le seuil de 5 % sans correction. "
+        f"C'est ce que donne le hasard : si le ton n'avait aucun effet, on en trouverait "
+        f"{n(H['moyenne_sans_effet'], 0)} en moyenne."))
+    paragraphe(doc, (
+        f"Leur répartition intrigue pourtant. Sur ces {H['sous_5_pct']} estimations, {Hs['sous_5_pct']} viennent du ton "
+        f"supervisé ou de sa variante limitée aux phrases prospectives. Toutes vont dans le sens attendu : un texte plus "
+        f"restrictif accompagne des taux plus élevés et un dollar canadien plus fort. Pour ces deux mesures, le hasard en "
+        f"donnerait {n(Hs['moyenne_sans_effet'], 0)} en moyenne, et {Hs['sous_5_pct']} ou plus dans {pc(Hs['p'])} des "
+        f"tirages seulement."))
+    paragraphe(doc, (
+        f"Cet indice ne suffit pas pour conclure. Les deux mesures ont été regroupées après la lecture des résultats. "
+        f"Surtout, l'indice s'efface quand on tient compte des marchés américains, comme le prévoyait le plan : il reste "
+        f"{Hu['sous_5_pct']} estimations sur {Hu['n']}, un nombre que le hasard atteint dans {pc(Hu['p'])} des tirages. Une "
+        f"seule annonce pèse aussi très lourd. Le {date_fr(janv15)}, une baisse de taux inattendue a fait reculer le bon à "
+        f"3 mois de {n(-fen.loc[janv15, 'BT_3M_j1'], 0)} points de base ; sans cette date, "
+        f"{d['hasard']['sous_5_pct_sans_janvier_2015']} estimations passeraient le seuil au lieu de {H['sous_5_pct']}."))
+    sans_surprise = spec[spec["controles"] == "decision_us"]
+    paragraphe(doc, (
+        f"Sur le 2 ans, l'effet va de {n(s2['b'].min(), 1, True)} à {n(s2['b'].max(), 1, True)} points de base. La mesure "
+        f"compte plus que les contrôles : les valeurs les plus basses viennent du lexique et de ses variantes, les plus "
+        f"hautes du ton supervisé. Retirer la surprise de taux, qui pourrait absorber une partie du message, ne change pas "
+        f"la conclusion : {int((sans_surprise['p'] < 0.05).sum())} estimations sur {len(sans_surprise)} passent alors 5 %."))
     paragraphe(doc, (
         "L'effet ne diffère pas non plus de façon détectable entre statu quo et changements de taux, ni entre les "
         "annonces avec et sans Rapport sur la politique monétaire."))
     figure(doc, "courbe_specifications.png",
-           f"Figure 5. Effet du ton sur le 2 ans dans {len(s2)} spécifications. En bas, les choix retenus dans chacune.",
+           f"Figure 5. Effet du ton sur le 2 ans dans {len(s2)} spécifications. En vert, celles qui passent 5 % sans "
+           f"correction ; en bas, les choix retenus dans chacune.",
            "Courbe des estimations triées, avec les choix de mesure, de contrôles, de fenêtre et d'échantillon.")
     titre(doc, "4.4 Taux et bourse vont en sens contraire autour des annonces", 2)
     c = stat["correlation"]
     paragraphe(doc, (
         f"Autour des annonces, la surprise de taux et la bourse vont en sens contraire : leur corrélation est de "
-        f"{n(c['annonces'])}, contre {n(c['placebo_mediane'])} lors de jours ordinaires (p = {n(c['p'], 3)}). Elles bougent "
+        f"{n(c['annonces'])}, contre {n(c['placebo_mediane'])} lors de jours ordinaires ({p_egal(c['p'])}). Elles bougent "
         f"dans le même sens pour {pc(sens)} des annonces et {pc(stat['part_jours_meme_sens']['placebo_mediane'])} des jours "
         f"ordinaires. Avec une fenêtre de 30 minutes, Soosalu (2025, p. 51) obtient environ 32 % de 2002 à 2022 ; "
         f"mon chiffre est de {pc(sens22)} pour les annonces de 2009 à 2022."))
@@ -489,7 +532,7 @@ def rediger(d: dict):
     paragraphe(doc, (
         f"Ce résultat a deux limites. Il vient des {ch['n']} changements de taux, où la corrélation atteint "
         f"{n(ch['correlation'])} ; sur les {sq['n']} statu quo, elle est de {n(sq['correlation'])} et ne se distingue pas "
-        f"des jours ordinaires (p = {valeur_p(sq['p'])}). De plus, la part exacte de l'information n'est pas identifiée : "
+        f"des jours ordinaires ({p_egal(sq['p'])}). De plus, la part exacte de l'information n'est pas identifiée : "
         f"les restrictions de signe admettent toute valeur entre {n(100 * bas, 0)} et {pc(haut)}. Bauer et Swanson (2023) "
         f"proposent aussi une autre lecture de ces co-mouvements, selon laquelle la banque centrale et les marchés "
         f"réagissent aux mêmes nouvelles. Soosalu (2025) trouve des indices en ce sens pour le Canada."))
@@ -517,9 +560,9 @@ def rediger(d: dict):
         f"Pris seul, le ton paraît bon prédicteur. Un écart-type de plus est associé à une décision suivante plus "
         f"élevée de {n(ls['b'], 0)} points de base, et le lexique explique {pc(ls['r2'])} de la variance. Mais les décisions "
         f"se suivent dans le même sens pendant des mois. Une fois la décision du jour prise en compte, l'effet tombe à "
-        f"{n(ld['b'], 1)} points de base (p = {valeur_p(ld['p_perm'])}). Avec ce que le marché anticipe, il est de "
-        f"{n(lm['b'], 1)} pour le lexique (p = {valeur_p(lm['p_perm'])}) et de {n(sm['b'], 1)} pour le ton supervisé "
-        f"(p = {valeur_p(sm['p_perm'])})."))
+        f"{n(ld['b'], 1)} points de base ({p_egal(ld['p_perm'])}). Avec ce que le marché anticipe, il est de "
+        f"{n(lm['b'], 1)} pour le lexique ({p_egal(lm['p_perm'])}) et de {n(sm['b'], 1)} pour le ton supervisé "
+        f"({p_egal(sm['p_perm'])})."))
     he = prev["hors_echantillon"]
     tableau(doc, f"Tableau 4. Erreur de prévision de la décision suivante, hors échantillon ({he['n']} annonces depuis "
                  f"{date_fr(pd.Timestamp(he['debut'])).split(' ', 1)[1]})", [
@@ -527,8 +570,8 @@ def rediger(d: dict):
         ["Aucune (taux inchangé)", n(reqm["aucun_changement"], 1), ""],
         ["Décision du jour", n(reqm["decision"], 1), ""],
         ["Décision et bon du Trésor à 3 mois", n(reqm["marche"], 1), ""],
-        ["... plus le lexique", n(reqm["marche_lexique"], 1), f"Non (p = {valeur_p(cw['marche_lexique']['p'])})"],
-        ["... plus le ton supervisé", n(reqm["marche_supervise"], 1), f"Non (p = {valeur_p(cw['marche_supervise']['p'])})"],
+        ["... plus le lexique", n(reqm["marche_lexique"], 1), f"Non ({p_egal(cw['marche_lexique']['p'])})"],
+        ["... plus le ton supervisé", n(reqm["marche_supervise"], 1), f"Non ({p_egal(cw['marche_supervise']['p'])})"],
     ], [6.6, 2.8, 6.2],
         "Racine de l'erreur quadratique moyenne. Chaque prévision n'utilise que les annonces déjà connues. "
         "p : test de Clark et West (2007).")
@@ -548,9 +591,11 @@ def rediger(d: dict):
         f"de {n(comp['accord_brut'])}. Xu et Vilán (2026) obtiennent 0,49, à l'échelle mondiale, entre un lexique et un "
         f"modèle de langage appliqués aux mêmes discours. Une fois retiré ce que la décision et le ton précédent laissaient "
         f"prévoir, la mienne tombe à {n(comp['accord_sur_la_nouveaute'])}. Les deux mesures s'accordent sur le cycle, "
-        f"beaucoup moins sur la nouveauté d'un communiqué. Or c'est la nouveauté qui devrait déplacer les prix. Un tel bruit rapproche les estimations de zéro."))
+        f"beaucoup moins sur la nouveauté d'un communiqué. Or c'est la nouveauté qui devrait déplacer les prix, et un tel bruit rapproche les "
+        f"estimations de zéro. L'indice de la section 4.3 s'accorde avec cette explication : il vient de la mesure qui "
+        f"classe le mieux les phrases."))
     paragraphe(doc, (
-        f"L'annonce du {date_fr(avril10)} en est l'exemple. Le 2 ans monte de {n(fen.loc[avril10, 'GoC_2Y_j1'], 0)} points de "
+        f"L'annonce du {date_fr(avril10)} montre ce qu'une telle mesure peut manquer. Le 2 ans monte de {n(fen.loc[avril10, 'GoC_2Y_j1'], 0)} points de "
         f"base, le plus fort mouvement de tous les statu quo. Une phrase explique sans doute ce mouvement : « it is "
         f"appropriate to begin to lessen the degree of monetary stimulus ». Les deux mesures classent pourtant ce texte "
         f"parmi les accommodants ({n(z.loc[avril10, 'lexique'], 1)} pour le lexique, {n(-z.loc[avril10, 'z_supervise'], 1)} "
@@ -560,8 +605,8 @@ def rediger(d: dict):
     paragraphe(doc, (
         f"Mesurer ce qui change d'un communiqué à l'autre serait donc plus utile que mesurer son niveau. Un test ajouté "
         f"après coup, inspiré d'Ehrmann et Talmi (2020), va dans ce sens : plus le texte s'écarte du précédent, plus le "
-        f"2 ans bouge ({n(tx['b'], 1, True)} point de base par écart-type, p = {valeur_p(tx['p_perm'])}). Il ne passe toutefois "
-        f"pas la correction pour tests multiples (p = {valeur_p(tx['p_holm'])}) et reste une piste."))
+        f"2 ans bouge ({n(tx['b'], 1, True)} point de base par écart-type, {p_egal(tx['p_perm'])}). Il ne passe toutefois "
+        f"pas la correction pour tests multiples ({p_egal(tx['p_holm'])}) et reste une piste."))
     titre(doc, "5.2 Limites", 2)
     fomc = int(ann["fomc_fenetre"].sum())
     paragraphe(doc, (
@@ -570,13 +615,17 @@ def rediger(d: dict):
         f"conclusions. Des données intrajournalières réduiraient ce bruit et rendraient détectables des effets plus "
         f"petits."))
     paragraphe(doc, (
-        "Les 11 textes manquants comprennent deux annonces à forte surprise, celles des baisses de 2015. L'extraction a "
-        "été corrigée, mais les résultats présentés ici ne les incluent pas encore. Enfin, le modèle supervisé se trompe "
-        "sur environ une phrase sur trois, et seule la version anglaise des communiqués est lue."))
+        f"L'échantillon reste petit, et quelques annonces suffisent à déplacer les résultats secondaires. Les onze textes "
+        f"récupérés après les premières estimations n'ont pas changé l'issue des huit tests. Ils ont pourtant fait passer "
+        f"le nombre de spécifications sous 5 % de 5 à {H['sous_5_pct']}, et l'indice de la section 4.3 n'apparaissait pas "
+        f"sans eux."))
+    paragraphe(doc, (
+        "Enfin, le modèle supervisé se trompe sur environ une phrase sur trois, et seule la version anglaise des "
+        "communiqués est lue."))
     titre(doc, "5.3 Ce qu'on peut en retenir", 2)
     paragraphe(doc, (
-        "Un indice de ton décrit bien le cycle monétaire. Rien ici ne montre qu'il donne une avance sur le marché, ni pour "
-        "le mouvement du jour, ni pour la décision suivante. Pour suivre les attentes, l'écart entre le bon du Trésor à "
+        "Un indice de ton décrit bien le cycle monétaire. Cette étude n'établit pas qu'il donne une avance sur le marché, "
+        "que ce soit pour le mouvement du jour ou pour la décision suivante. Pour suivre les attentes, l'écart entre le bon du Trésor à "
         "3 mois et le taux cible reste un meilleur outil, gratuit et public."))
 
     # Références ---------------------------------------------------------------
@@ -630,6 +679,8 @@ def rediger(d: dict):
         "chiffres étaient faux. Le détail technique se trouve dans docs/corrections.md."))
     t = tableau(doc, "Tableau A1. Principales corrections", [
         ["Sujet", "Note de mai 2026", "Correction"],
+        ["Textes perdus", "11 communiqués de 2013 à 2016 absents, sans que rien ne le signale",
+         f"Récupérés : les {len(ann)} annonces ont leur texte"],
         ["Date des décisions", "Taux lu le jour de l'annonce, alors qu'il change le lendemain depuis 2022",
          "18 variations de taux sur 127 étaient fausses et une manquait"],
         ["Juillet et septembre 2022", "+50 puis +100 points de base", "+100 puis +75 points de base"],
@@ -642,7 +693,7 @@ def rediger(d: dict):
         ["Textes les plus accommodants", "Cinq communiqués de la crise de 2009",
          f"{satures} communiqués partagent le score minimal ; le tri retenait les plus anciens"],
         ["Comptage du lexique", "Expressions emboîtées comptées deux fois",
-         "Comptées une fois ; 17 scores sur 132 bougent de plus de 0,2"],
+         f"Comptées une fois ; {d['recomptes']} scores sur {len(tons)} bougent de plus de 0,2"],
         ["Apel et Blix Grimaldi (2014)", "Titre d'un document de travail antérieur", "How Informative Are Central Bank Minutes?"],
     ], [4.0, 5.9, 6.3])
     t.rows[-1].cells[2].paragraphs[0].runs[0].text = "How Informative Are Central Bank Minutes?"
@@ -650,12 +701,12 @@ def rediger(d: dict):
     section_majeure(doc, "Annexe B. Ton moyen par année")
     t = tons.assign(annee=tons["date"].dt.year)
     a = ann.assign(annee=ann["date"].dt.year)
-    lignes = [["Année", "Annonces", "Avec texte", "Lexique (−1 à +1)", "Ton supervisé (écarts-types)", "Décisions cumulées (pb)"]]
+    lignes = [["Année", "Annonces", "Lexique (−1 à +1)", "Ton supervisé (écarts-types)", "Décisions cumulées (pb)"]]
     for an, g_ in a.groupby("annee"):
         k = t[t["annee"] == an]
-        lignes.append([str(an), str(len(g_)), str(len(k)), n(k["lexique"].mean(), 2, True),
+        lignes.append([str(an), str(len(g_)), n(k["lexique"].mean(), 2, True),
                        n(k["z_supervise"].mean(), 1, True), n(g_["decision_bp"].sum(), 0, True)])
-    tableau(doc, "Tableau B1. Ton moyen et décisions, 2009-2026", lignes, [1.8, 2.1, 2.2, 3.2, 4.0, 3.2],
+    tableau(doc, "Tableau B1. Ton moyen et décisions, 2009-2026", lignes, [1.8, 2.3, 3.6, 4.6, 4.0],
             "Décisions prises aux annonces à date fixe seulement ; les deux baisses hors calendrier de mars 2020, de 50 points "
             "de base chacune, n'y sont pas.")
 

@@ -7,7 +7,8 @@ Point de départ : [Wang, Zhang et Han (2026)](https://www.bankofcanada.ca/2026/
 ## Résultats (données arrêtées au 9 décembre 2026)
 
 - **Les annonces déplacent les taux.** Le rendement à 2 ans varie 1,8 fois plus qu'un jour ordinaire, et 1,6 fois lors des statu quo.
-- **Aucun effet du ton n'est détecté.** 0 test sur 8, et 5 spécifications sur 900 sous 5 %. Un effet de moins de 2,3 à 2,7 points de base par écart-type sur le 2 ans resterait invisible.
+- **Aucun effet du ton n'est détecté.** 0 test sur 8. Un effet de moins de 2,2 à 2,4 points de base par écart-type sur le 2 ans resterait invisible.
+- **Il reste un indice fragile.** 40 spécifications sur 900 passent 5 %, ce que donne le hasard (41 en moyenne). Mais 39 viennent du ton supervisé, dans le sens attendu. L'indice s'efface quand on tient compte des marchés américains.
 - **Taux et bourse vont en sens contraire** (corrélation de −0,35, contre −0,03 un jour ordinaire). Le résultat vient des 35 changements de taux, pas des statu quo.
 - **Le ton n'améliore pas la prévision de la décision suivante**, une fois connue celle du jour.
 

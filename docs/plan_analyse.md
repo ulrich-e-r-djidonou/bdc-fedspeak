@@ -59,7 +59,20 @@ Les huit tests principaux, la fenêtre, les contrôles et la règle de décision
 
 - effet d'une surprise par hétéroscédasticité (Rigobon et Sack, 2004) et sous-échantillons de la corrélation taux-bourse (`05b`) ;
 - ampleur des mouvements et distance au communiqué précédent (`05e`), d'après Ehrmann et Talmi (2020) ;
-- témoin positif et accord des deux mesures sur la nouveauté (`complements.json`).
+- témoin positif et accord des deux mesures sur la nouveauté (`complements.json`) ;
+- nombre de spécifications attendu sous 5 % si le ton n'avait aucun effet (`05d`, `results/specifications_hasard.json`) ; le ton supervisé et sa variante prospective y ont été regroupés après lecture des résultats.
 
 La courbe de spécifications ajoute une sixième mesure (lexique avec le comptage de mai 2026) et le rendement à 5 ans.
+
+**Échantillon complété le 22 décembre 2026.** Les premières estimations portaient sur 132 communiqués (131 dans les tests). Les onze textes manquants ont ensuite été récupérés et tout a été réestimé sur 143 (142 dans les tests), sans rien changer aux tests ni aux contrôles.
+
+| | 132 textes | 143 textes |
+|---|---|---|
+| Tests principaux significatifs | 0 sur 8 | 0 sur 8 |
+| Plus petite valeur p, avant correction | 0,27 | 0,11 |
+| Effet détectable sur le 2 ans (points de base) | 2,3 à 2,7 | 2,2 à 2,4 |
+| Spécifications sous 5 % | 5 sur 900 | 40 sur 900 |
+| dont ton supervisé | 2 | 39 |
+
+Les premiers résultats restent dans l'historique de la demande de fusion 1 (commit `19cae92`).
 
