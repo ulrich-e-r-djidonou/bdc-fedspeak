@@ -56,18 +56,19 @@ def p_permutation(y: np.ndarray, x: np.ndarray, Z: np.ndarray, tirages: int = 49
     annonces, 2020 et 2022 surtout, portent des variations extrêmes.
     """
     rng = np.random.default_rng(graine)
-    X = np.column_stack([Z, x])
-    MZ = np.eye(len(y)) - Z @ np.linalg.pinv(Z)
-    PX = X @ np.linalg.pinv(X)
-    x_t = MZ @ x
-    s = x_t @ x_t
-    poids = (x_t / (1 - np.diag(PX))) ** 2
-    ez = MZ @ y
+    ez = y - Z @ np.linalg.pinv(Z) @ y
     tirees = np.column_stack([ez] + [rng.permutation(ez) for _ in range(tirages)])
-    b = x_t @ tirees / s
-    residus = tirees - PX @ tirees
-    t = np.abs(b) / (np.sqrt(poids @ residus**2) / s)
+    t = np.abs(t_par_colonne(x, Z, tirees))
     return float((1 + np.sum(t[1:] >= t[0] * (1 - 1e-12))) / (tirages + 1))
+
+
+def t_par_colonne(x: np.ndarray, Z: np.ndarray, residus_y: np.ndarray) -> np.ndarray:
+    """Statistique t (HC3) du coefficient de x, sachant Z, pour chaque colonne de résidus."""
+    X = np.column_stack([Z, x])
+    PX = X @ np.linalg.pinv(X)
+    x_t = x - Z @ np.linalg.pinv(Z) @ x
+    poids = (x_t / (1 - np.diag(PX))) ** 2
+    return x_t @ residus_y / np.sqrt(poids @ (residus_y - PX @ residus_y) ** 2)
 
 
 def holm(p: list[float]) -> list[float]:

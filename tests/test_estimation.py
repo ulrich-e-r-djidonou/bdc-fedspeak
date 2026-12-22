@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 
 from estimation import (clark_west, effet_minimal_detectable, holm, mco,
-                        p_permutation, tirage_apparie)
+                        p_permutation, t_par_colonne, tirage_apparie)
 
 
 @pytest.fixture
@@ -28,6 +28,15 @@ def test_hc3_identique_a_statsmodels(donnees):
     assert r.p(-1) == pytest.approx(ref.pvalues[-1])
     np.testing.assert_allclose(r.ic(-1), ref.conf_int()[-1])
     assert r.r2 == pytest.approx(ref.rsquared)
+
+
+def test_t_par_colonne_identique_a_la_regression(donnees):
+    Z, x, bruit = donnees
+    y = Z @ [1, 2, 0] + 0.3 * x + bruit
+    r = mco(y, np.column_stack([Z, x]))
+    residus = mco(y, Z).residus
+    t = t_par_colonne(x, Z, np.column_stack([residus, -residus]))
+    np.testing.assert_allclose(t, [r.b[-1] / r.et[-1], -r.b[-1] / r.et[-1]])
 
 
 def test_permutation_detecte_un_effet_net(donnees):
@@ -116,6 +125,25 @@ def test_rotation_retrouve_la_dominante(script):
     a = m.rotation_mediane(3 * mp + 0.5 * info, -3 * mp + 0.5 * info)["part_info"]
     b = m.rotation_mediane(0.5 * mp + 3 * info, -0.5 * mp + 3 * info)["part_info"]
     assert a < 0.35 < 0.65 < b
+
+
+def test_specifications_attendues_par_hasard(script):
+    m = script("05d_specifications")
+    rng = np.random.default_rng(7)
+    n = 60
+    noms = ([f"{v}_{f}" for v in m.VARIABLES + m.AMERICAINES + ["BT_1M", "BT_3M"] for f in m.FENETRES]
+            + [f"z_{t}{s}" for t in m.TONS for s in ("", "_prec")] + ["decision_bp", "ecart_avant"])
+    evt = pd.DataFrame(rng.normal(size=(n, len(noms))), columns=noms)
+    evt["date"] = pd.date_range("2019-01-01", periods=n, freq="45D")
+    evt["fomc_fenetre"] = np.arange(n) % 10 == 0
+    rien = m.attendu_sans_effet(evt, 99)
+    # Le premier tirage est l'ordre observé : même décompte que les régressions.
+    assert rien["toutes"]["sous_5_pct"] == (m.toutes_les_specifications(evt)["p"] < 0.05).sum()
+    assert rien["toutes"]["p"] > 0.05
+    for v in m.VARIABLES:
+        evt[f"{v}_j1"] += 2 * m.SENS_ATTENDU[v] * evt["z_supervise"]
+    effet = m.attendu_sans_effet(evt, 99)["ton_supervise"]
+    assert effet["p"] == pytest.approx(0.01) and effet["dont_sens_attendu"] >= 75
 
 
 def test_prevision_sans_regard_vers_le_futur(script):
