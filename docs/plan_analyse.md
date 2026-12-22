@@ -55,4 +55,11 @@ Courbe de spécifications : mesures du ton (lexique publié, lexique d'origine a
 
 ## Écarts au plan
 
-Voir la fin de ce fichier. À la date d'écriture : aucun.
+Les huit tests principaux, la fenêtre, les contrôles et la règle de décision n'ont pas changé. Ajouts faits **après** avoir vu les premiers résultats, donc exploratoires :
+
+- effet d'une surprise par hétéroscédasticité (Rigobon et Sack, 2004) et sous-échantillons de la corrélation taux-bourse (`05b`) ;
+- ampleur des mouvements et distance au communiqué précédent (`05e`), d'après Ehrmann et Talmi (2020) ;
+- témoin positif et accord des deux mesures sur la nouveauté (`complements.json`).
+
+La courbe de spécifications ajoute une sixième mesure (lexique avec le comptage de mai 2026) et le rendement à 5 ans.
+
