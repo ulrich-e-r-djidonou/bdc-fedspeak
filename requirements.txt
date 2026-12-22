@@ -1,10 +1,14 @@
-requests>=2.32,<3
-beautifulsoup4>=4.12,<5
-# 06_plot_tone.py trace les figures : matplotlib manquait alors qu'il est
-# necessaire pour executer la chaine complete.
-matplotlib>=3.8,<4
 # Bornes hautes volontaires : une version majeure retire des API sans
 # preavis (pandas 3 a supprime Series.last(), qui a casse un autre depot).
-pandas>=2.0,<3
+requests>=2.32,<3
+beautifulsoup4>=4.12,<5
 tqdm>=4.66,<5
-python-dateutil>=2.9,<3
+numpy>=2.0,<3
+pandas>=2.0,<3
+scipy>=1.13,<2
+# 03c_ton_supervise.py : classifieur de phrases ; pyarrow lit ses annotations.
+scikit-learn>=1.5,<2
+pyarrow>=17
+# 04_market_data.py : S&P/TSX et S&P 500.
+yfinance>=1.0,<2
+matplotlib>=3.8,<4

@@ -46,13 +46,32 @@ jobs:
         working-directory: code
         run: python 03_tone_index.py
 
+      - name: Mesurer le ton supervise
+        working-directory: code
+        run: python 03c_ton_supervise.py
+
       - name: Recuperer les series de marche
         working-directory: code
         run: python 04_market_data.py
 
+      # Si Yahoo Finance refuse le serveur, ces scripts emettent un
+      # avertissement et gardent les derniers resultats publies.
+      - name: Refaire les estimations
+        working-directory: code
+        run: |
+          for script in 05_event_study 05b_chocs_information 05c_prevision 05d_specifications 05e_changement_de_texte; do
+            python "$script.py"
+          done
+
       - name: Tracer les figures
         working-directory: code
-        run: python 06_plot_tone.py
+        run: |
+          python 06_plot_tone.py
+          python 07_figures_resultats.py
+
+      # Un texte perdu ou une decision mal datee doit arreter la publication.
+      - name: Verifier les donnees
+        run: python code/verifier_donnees.py
 
       # Une figure absente ou vide passerait autrement inapercue : le commit
       # suivant ne verrait aucun changement et le run finirait en succes.
@@ -63,6 +82,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/ article/figures/
-          git diff --cached --quiet || git commit -m "Mise a jour automatique : communiques, indice de ton et figures [$(date -u +%Y-%m-%d)]"
+          git add data/ results/ article/figures/
+          git diff --cached --quiet || git commit -m "Mise a jour automatique : communiques, ton, estimations et figures [$(date -u +%Y-%m-%d)]"
           git push

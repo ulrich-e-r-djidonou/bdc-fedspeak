@@ -1,0 +1,6 @@
+-r requirements.txt
+pytest>=8,<10
+# Verifie estimation.py contre une implementation independante.
+statsmodels>=0.14,<1
+# article/build_article.py
+python-docx>=1.1,<2
