@@ -1,0 +1,25 @@
+{
+  "tirages": 1999,
+  "toutes": {
+    "n": 900,
+    "sous_5_pct": 40,
+    "dont_sens_attendu": 40,
+    "moyenne_sans_effet": 40.576788394197095,
+    "p": 0.412
+  },
+  "ton_supervise": {
+    "n": 300,
+    "sous_5_pct": 39,
+    "dont_sens_attendu": 39,
+    "moyenne_sans_effet": 13.542771385692847,
+    "p": 0.0465
+  },
+  "ton_supervise_avec_etats_unis": {
+    "n": 180,
+    "sous_5_pct": 9,
+    "dont_sens_attendu": 9,
+    "moyenne_sans_effet": 7.702351175587794,
+    "p": 0.33
+  },
+  "sous_5_pct_sans_janvier_2015": 20
+}

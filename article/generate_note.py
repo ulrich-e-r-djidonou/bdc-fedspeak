@@ -1,6 +1,10 @@
 """
 Génère la note descriptive : indice de ton BdC 2009-2026
 Output : article/note_descriptive_ton_bdc.docx
+
+Note de mai 2026, conservée comme trace et remplacée par l'article de décembre
+2026 (build_article.py). Ses erreurs sont listées dans docs/corrections.md. Ne
+pas relancer ce script : il mêlerait les données corrigées à l'ancien texte.
 """
 import csv
 import os

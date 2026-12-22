@@ -1,111 +1,100 @@
 """
 03_tone_index.py
 
-Construit un indice de ton hawkish/dovish à partir des communiqués nettoyés.
+Construit l'indice de ton hawkish/dovish à partir des communiqués nettoyés.
 
-Méthodologie :
-  - matching de n-grammes contre les lexiques HAWKISH et DOVISH (Apel-Blix Grimaldi 2014,
-    Picault-Renault 2017, adaptés au vocabulaire BdC).
-  - score net = (n_hawkish - n_dovish) / (n_hawkish + n_dovish)
-  - score normalisé = (n_hawkish - n_dovish) / n_mots_total * 1000
+  score net      = (n_hawkish - n_dovish) / (n_hawkish + n_dovish)
+  score par 1000 = (n_hawkish - n_dovish) / n_mots * 1000
+
+Chaque passage du texte est compté une seule fois, pour l'expression la plus
+longue qui le couvre. Compter chaque terme séparément donnait deux points à
+« downside risks » (aussi reconnu comme « downside risk »), et un point
+hawkish à « weak price pressures », pourtant dans la liste dovish.
 
 Entrée  : data/processed/boc_press_releases_clean.csv
-Sortie  : data/processed/tone_index.csv (date, scores, comptes par lexique)
-          data/processed/tone_diagnostics.csv (matches détaillés pour validation)
+Sorties : data/processed/tone_index.csv
+          data/processed/tone_diagnostics.csv (termes reconnus, pour contrôle)
 """
 
 from __future__ import annotations
 
 import re
-from pathlib import Path
+from collections import Counter
 
 import pandas as pd
 
+from commun import PROCESSED, console_utf8
 from lexicon_tone import get_lexicons
 
-ROOT = Path(__file__).resolve().parent.parent
-INPUT = ROOT / "data" / "processed" / "boc_press_releases_clean.csv"
-OUT_INDEX = ROOT / "data" / "processed" / "tone_index.csv"
-OUT_DIAG = ROOT / "data" / "processed" / "tone_diagnostics.csv"
+INPUT = PROCESSED / "boc_press_releases_clean.csv"
+OUT_INDEX = PROCESSED / "tone_index.csv"
+OUT_DIAG = PROCESSED / "tone_diagnostics.csv"
 
 
-def count_matches(text_lower: str, terms: set[str]) -> tuple[int, dict]:
-    """Compte les occurrences de chaque terme dans le texte. Retourne (total, par_terme)."""
-    total = 0
-    detail = {}
-    for term in terms:
-        # mot complet pour les termes simples, sous-chaîne pour les n-grammes
-        if " " in term:
-            n = text_lower.count(term)
-        else:
-            # frontière de mot
-            n = len(re.findall(rf"\b{re.escape(term)}\b", text_lower))
-        if n > 0:
-            detail[term] = n
-            total += n
-    return total, detail
+def compiler(hawkish: set[str], dovish: set[str]) -> tuple[re.Pattern, dict[str, int]]:
+    """Motif unique, termes les plus longs d'abord, et sens de chaque terme."""
+    sens = {t: 1 for t in hawkish} | {t: -1 for t in dovish}
+    termes = sorted(sens, key=len, reverse=True)
+    motif = re.compile(r"\b(?:" + "|".join(map(re.escape, termes)) + r")\b")
+    return motif, sens
 
 
-def score_release(text: str, hawkish: set[str], dovish: set[str]) -> dict:
-    text_lower = text.lower() if isinstance(text, str) else ""
-    n_words = len(re.findall(r"\b\w+\b", text_lower))
-    h_total, h_detail = count_matches(text_lower, hawkish)
-    d_total, d_detail = count_matches(text_lower, dovish)
-    denom = h_total + d_total
-    score_net = (h_total - d_total) / denom if denom > 0 else 0.0
-    score_norm = (h_total - d_total) / n_words * 1000 if n_words > 0 else 0.0
+def normaliser(texte: str) -> str:
+    return re.sub(r"\s+", " ", texte.lower().replace("\u2019", "'"))
+
+
+def compter(texte: str, motif: re.Pattern, sens: dict[str, int]) -> tuple[Counter, Counter]:
+    """Occurrences (hawkish, dovish) par terme, sans double compte."""
+    h, d = Counter(), Counter()
+    for terme in motif.findall(normaliser(texte)):
+        (h if sens[terme] > 0 else d)[terme] += 1
+    return h, d
+
+
+def score_net(n_h: int, n_d: int) -> float:
+    return (n_h - n_d) / (n_h + n_d) if n_h + n_d else 0.0
+
+
+def score_release(texte: str, motif: re.Pattern, sens: dict[str, int]) -> dict:
+    texte = texte if isinstance(texte, str) else ""
+    n_mots = len(re.findall(r"\b\w+\b", texte))
+    h, d = compter(texte, motif, sens)
+    n_h, n_d = sum(h.values()), sum(d.values())
+    liste = lambda c: "; ".join(f"{t}({n})" for t, n in sorted(c.items(), key=lambda x: (-x[1], x[0]))[:8])
     return {
-        "n_words": n_words,
-        "n_hawkish": h_total,
-        "n_dovish": d_total,
-        "tone_score_net": score_net,
-        "tone_score_per_kw": score_norm,
-        "hawkish_terms": "; ".join(f"{t}({n})" for t, n in sorted(h_detail.items(), key=lambda x: -x[1])[:8]),
-        "dovish_terms": "; ".join(f"{t}({n})" for t, n in sorted(d_detail.items(), key=lambda x: -x[1])[:8]),
+        "n_words": n_mots,
+        "n_hawkish": n_h,
+        "n_dovish": n_d,
+        "tone_score_net": score_net(n_h, n_d),
+        "tone_score_per_kw": (n_h - n_d) / n_mots * 1000 if n_mots else 0.0,
+        "hawkish_terms": liste(h),
+        "dovish_terms": liste(d),
     }
 
 
 def main() -> None:
+    console_utf8()
     if not INPUT.exists():
         raise SystemExit(f"Fichier introuvable : {INPUT}. Lance 02_clean_text.py d'abord.")
-    df = pd.read_csv(INPUT, parse_dates=["date"])
-    print(f"{len(df)} communiqués chargés")
-
+    df = pd.read_csv(INPUT, parse_dates=["date"]).sort_values("date").reset_index(drop=True)
     hawkish, dovish = get_lexicons()
-    print(f"Lexique : {len(hawkish)} hawkish, {len(dovish)} dovish")
+    motif, sens = compiler(hawkish, dovish)
+    print(f"{len(df)} communiqués ; lexique : {len(hawkish)} hawkish, {len(dovish)} dovish")
 
-    scores = df["body_clean"].fillna("").map(lambda t: score_release(t, hawkish, dovish))
-    score_df = pd.DataFrame(scores.tolist())
-    out = pd.concat([df[["date", "url", "title", "rate_pct"]], score_df], axis=1)
-    out = out.sort_values("date").reset_index(drop=True)
+    scores = pd.DataFrame([score_release(t, motif, sens) for t in df["body_clean"]])
+    out = pd.concat([df[["date", "url", "title", "rate_pct", "rate_change_bp"]], scores], axis=1)
 
-    # variation de taux directeur observée à cette annonce
-    out["rate_pct"] = pd.to_numeric(out["rate_pct"], errors="coerce")
-    out["rate_change_bp"] = (out["rate_pct"].diff() * 100).round(0)
+    out[["date", "title", "n_words", "n_hawkish", "n_dovish", "tone_score_net",
+         "tone_score_per_kw", "hawkish_terms", "dovish_terms"]].to_csv(
+        OUT_DIAG, index=False, encoding="utf-8")
+    out[["date", "url", "title", "rate_pct", "rate_change_bp", "n_words", "n_hawkish",
+         "n_dovish", "tone_score_net", "tone_score_per_kw"]].to_csv(
+        OUT_INDEX, index=False, encoding="utf-8")
 
-    diag_cols = ["date", "title", "n_words", "n_hawkish", "n_dovish",
-                 "tone_score_net", "tone_score_per_kw",
-                 "hawkish_terms", "dovish_terms"]
-    out[diag_cols].to_csv(OUT_DIAG, index=False, encoding="utf-8")
-
-    keep_cols = ["date", "url", "title", "rate_pct", "rate_change_bp",
-                 "n_words", "n_hawkish", "n_dovish",
-                 "tone_score_net", "tone_score_per_kw"]
-    out[keep_cols].to_csv(OUT_INDEX, index=False, encoding="utf-8")
-
-    print(f"\nÉcrit indice : {OUT_INDEX}")
-    print(f"Écrit diagnostics : {OUT_DIAG}")
-
-    # sanity check : corrélation entre ton et changement de taux
-    valid = out.dropna(subset=["tone_score_net", "rate_change_bp"])
-    if len(valid) > 5:
-        corr = valid[["tone_score_net", "rate_change_bp"]].corr().iloc[0, 1]
-        print(f"\nCorrélation (ton, variation de taux en bp) : {corr:.3f}")
-        print("Attendu : positif (ton hawkish associé à des hausses de taux).")
-
-    print("\nAperçu période récente :")
-    print(out.tail(10)[["date", "rate_pct", "rate_change_bp",
-                        "n_hawkish", "n_dovish", "tone_score_net"]].to_string(index=False))
+    corr = out["tone_score_net"].corr(out["rate_change_bp"])
+    print(f"Corrélation entre le ton et la décision annoncée : {corr:.3f}")
+    print(out.tail(8)[["date", "rate_pct", "rate_change_bp", "n_hawkish",
+                       "n_dovish", "tone_score_net"]].to_string(index=False))
 
 
 if __name__ == "__main__":

@@ -39,6 +39,11 @@ USER_AGENT = (
 HEADERS = {"User-Agent": USER_AGENT}
 SLEEP_BETWEEN = 0.6  # secondes, pour rester poli avec le serveur BdC
 
+# Première phrase d'un communiqué : « The Bank of Canada today announced... »,
+# « ... today held... », « The Bank of Canada is raising... » (2017).
+DEBUT_COMMUNIQUE_RE = re.compile(r"The Bank of Canada (?:today|is \w+ing its target)")
+MOTS_MINIMUM = 150
+
 FAD_URL_RE = re.compile(
     r"https://www\.bankofcanada\.ca/\d{4}/\d{2}/fad-press-release-\d{4}-\d{2}-\d{2}/"
 )
@@ -59,6 +64,32 @@ def fetch_all_fad_urls() -> list[str]:
     return sorted(urls, key=lambda u: re.search(r"(\d{4})-(\d{2})-(\d{2})/$", u).group(0))
 
 
+def extraire_corps(soup: BeautifulSoup) -> str:
+    """Texte du communiqué, même quand la page contient plusieurs <article>.
+
+    Prendre le premier <article> perdait onze communiqués de 2013 à 2016,
+    dont les deux baisses surprises de 2015 : sur ces pages, le premier
+    <article> est l'encart de la conférence de presse. On retient donc le
+    plus petit conteneur qui renferme le début reconnaissable du communiqué
+    et assez de texte pour ne pas être un simple extrait.
+    """
+    for tag in soup.find_all(["script", "style", "nav", "aside", "footer"]):
+        tag.decompose()
+    conteneurs = soup.find_all(["article", "main"]) + soup.select(
+        "div.page-content, div.post-content, div.entry-content"
+    )
+    if soup.body:
+        conteneurs.append(soup.body)
+    textes = [c.get_text(" ", strip=True) for c in conteneurs]
+    complets = [
+        t for t in textes
+        if DEBUT_COMMUNIQUE_RE.search(t) and len(t.split()) >= MOTS_MINIMUM
+    ]
+    if complets:
+        return min(complets, key=len)
+    return max(textes, key=len, default="")
+
+
 def parse_release(url: str) -> dict:
     """Extrait date, titre, corps et taux du communiqué."""
     r = requests.get(url, headers=HEADERS, timeout=30)
@@ -68,30 +99,11 @@ def parse_release(url: str) -> dict:
     title_el = soup.find("h1")
     title = title_el.get_text(strip=True) if title_el else ""
 
-    # tentative date via balise <time> ou via meta
-    date_iso = ""
-    time_el = soup.find("time")
-    if time_el and time_el.has_attr("datetime"):
-        date_iso = time_el["datetime"][:10]
-    if not date_iso:
-        # fallback : extraire de l'URL (pattern fad-press-release-YYYY-MM-DD)
-        m = re.search(r"fad-press-release-(\d{4})-(\d{2})-(\d{2})", url)
-        if m:
-            date_iso = f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
+    # La date de l'URL est celle de l'annonce ; une balise <time> peut
+    # appartenir à un encart.
+    date_iso = re.search(r"fad-press-release-(\d{4}-\d{2}-\d{2})", url).group(1)
 
-    # corps : article ou main
-    body_el = (
-        soup.find("article")
-        or soup.find("main")
-        or soup.find("div", class_="page-content")
-    )
-    if body_el:
-        # nettoyer les éléments non textuels usuels
-        for tag in body_el.find_all(["script", "style", "nav", "aside", "footer"]):
-            tag.decompose()
-        body = body_el.get_text(" ", strip=True)
-    else:
-        body = ""
+    body = extraire_corps(soup)
 
     # tentative d'extraction du taux directeur dans le texte
     rate = ""
@@ -138,6 +150,15 @@ def main() -> None:
         time.sleep(SLEEP_BETWEEN)
 
     out_path = DATA_RAW / out_name
+    # Une page en erreur ou un sitemap tronqué ne doit pas effacer des
+    # communiqués déjà recueillis : on garde l'ancien fichier et on échoue.
+    if args.mode == "full" and out_path.exists():
+        with open(out_path, encoding="utf-8", newline="") as f:
+            deja = {ligne["url"] for ligne in csv.DictReader(f)}
+        perdus = sorted(deja - {ligne["url"] for ligne in rows})
+        if perdus:
+            raise SystemExit(f"{len(perdus)} communiqués connus manquent à l'appel, "
+                             f"fichier inchangé. Premier : {perdus[0]}")
     fields = ["url", "date", "title", "rate_pct", "body_len", "body"]
     with open(out_path, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=fields)

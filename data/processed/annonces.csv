@@ -1,0 +1,144 @@
+date,title,url,action_titre,taux_avant,taux_apres,decision_bp,rpm,fomc_fenetre,texte
+2009-01-20,Bank of Canada lowers overnight rate target by 1/2 percentage point to 1 per cent,https://www.bankofcanada.ca/2009/01/fad-press-release-2009-01-20/,-1,1.5,1.0,-50.0,False,False,True
+2009-03-03,Bank of Canada lowers overnight rate target by 1/2 percentage point to 1/2 per cent,https://www.bankofcanada.ca/2009/03/fad-press-release-2009-03-03/,-1,1.0,0.5,-50.0,False,False,True
+2009-04-21,"Bank of Canada lowers overnight rate target by 1/4 percentage point to 1/4 per cent and, conditional on the inflation outlook, commits to hold current policy rate until the end of the second quarter of 2010",https://www.bankofcanada.ca/2009/04/fad-press-release-2009-04-21/,-1,0.5,0.25,-25.0,False,False,True
+2009-06-04,Bank of Canada maintains overnight rate target at 1/4 per cent and reiterates conditional commitment to hold current policy rate until the end of the second quarter of 2010,https://www.bankofcanada.ca/2009/06/fad-press-release-2009-06-04/,0,0.25,0.25,0.0,False,False,True
+2009-07-21,Bank of Canada maintains overnight rate target at 1/4 per cent and reiterates conditional commitment to hold current policy rate until the end of the second quarter of 2010,https://www.bankofcanada.ca/2009/07/fad-press-release-2009-07-21/,0,0.25,0.25,0.0,False,False,True
+2009-09-10,Bank of Canada maintains overnight rate target at 1/4 per cent and reiterates conditional commitment to hold current policy rate until the end of the second quarter of 2010,https://www.bankofcanada.ca/2009/09/fad-press-release-2009-09-10/,0,0.25,0.25,0.0,False,False,True
+2009-10-20,Bank of Canada maintains overnight rate target at 1/4 per cent and reiterates conditional commitment to hold current policy rate until the end of the second quarter of 2010,https://www.bankofcanada.ca/2009/10/fad-press-release-2009-10-20/,0,0.25,0.25,0.0,False,False,True
+2009-12-08,Bank of Canada maintains overnight rate target at 1/4 per cent and reiterates conditional commitment to hold current policy rate until the end of the second quarter of 2010,https://www.bankofcanada.ca/2009/12/fad-press-release-2009-12-08/,0,0.25,0.25,0.0,False,False,True
+2010-01-19,Bank of Canada maintains overnight rate target at 1/4 per cent and reiterates conditional commitment to hold current policy rate until the end of the second quarter of 2010,https://www.bankofcanada.ca/2010/01/fad-press-release-2010-01-19/,0,0.25,0.25,0.0,False,False,True
+2010-04-20,Bank of Canada maintains overnight rate target at 1/4 per cent; removes conditional commitment,https://www.bankofcanada.ca/2010/04/fad-press-release-2010-04-20/,0,0.25,0.25,0.0,False,False,True
+2010-06-01,Bank of Canada increases overnight rate target to 1/2 per cent and re-establishes normal functioning of the overnight market,https://www.bankofcanada.ca/2010/06/fad-press-release-2010-06-01/,1,0.25,0.5,25.0,False,False,True
+2010-07-20,Bank of Canada increases overnight rate target to 3/4 per cent,https://www.bankofcanada.ca/2010/07/fad-press-release-2010-07-20/,1,0.5,0.75,25.0,False,False,True
+2010-09-08,Bank of Canada increases overnight rate target to 1 per cent,https://www.bankofcanada.ca/2010/09/fad-press-release-2010-09-08/,1,0.75,1.0,25.0,False,False,True
+2010-10-19,Bank of Canada maintains overnight rate target at 1 per cent,https://www.bankofcanada.ca/2010/10/fad-press-release-2010-10-19/,0,1.0,1.0,0.0,False,False,True
+2010-12-07,Bank of Canada maintains overnight rate target at 1 per cent,https://www.bankofcanada.ca/2010/12/fad-press-release-2010-12-07/,0,1.0,1.0,0.0,False,False,True
+2011-01-18,Bank of Canada maintains overnight rate target at 1 per cent,https://www.bankofcanada.ca/2011/01/fad-press-release-2011-01-18/,0,1.0,1.0,0.0,False,False,True
+2011-03-01,Bank of Canada maintains overnight rate target at 1 per cent,https://www.bankofcanada.ca/2011/03/fad-press-release-2011-03-01/,0,1.0,1.0,0.0,False,False,True
+2011-04-12,Bank of Canada maintains overnight rate target at 1 per cent,https://www.bankofcanada.ca/2011/04/fad-press-release-2011-04-12/,0,1.0,1.0,0.0,False,False,True
+2011-05-31,Bank of Canada maintains overnight rate target at 1 per cent,https://www.bankofcanada.ca/2011/05/fad-press-release-2011-05-31/,0,1.0,1.0,0.0,False,False,True
+2011-07-19,Bank of Canada maintains overnight rate target at 1 per cent,https://www.bankofcanada.ca/2011/07/fad-press-release-2011-07-19/,0,1.0,1.0,0.0,False,False,True
+2011-09-07,Bank of Canada maintains overnight rate target at 1 per cent,https://www.bankofcanada.ca/2011/09/fad-press-release-2011-09-07/,0,1.0,1.0,0.0,False,False,True
+2011-10-25,Bank of Canada maintains overnight rate target at 1 per cent,https://www.bankofcanada.ca/2011/10/fad-press-release-2011-10-25/,0,1.0,1.0,0.0,False,False,True
+2011-12-06,Bank of Canada maintains overnight rate target at 1 per cent,https://www.bankofcanada.ca/2011/12/fad-press-release-2011-12-06/,0,1.0,1.0,0.0,False,False,True
+2012-01-17,Bank of Canada maintains overnight rate target at 1 per cent,https://www.bankofcanada.ca/2012/01/fad-press-release-2012-01-17/,0,1.0,1.0,0.0,False,False,True
+2012-03-08,Bank of Canada maintains overnight rate target at 1 per cent,https://www.bankofcanada.ca/2012/03/fad-press-release-2012-03-08/,0,1.0,1.0,0.0,False,False,True
+2012-04-17,Bank of Canada maintains overnight rate target at 1 per cent,https://www.bankofcanada.ca/2012/04/fad-press-release-2012-04-17/,0,1.0,1.0,0.0,False,False,True
+2012-06-05,Bank of Canada maintains overnight rate target at 1 per cent,https://www.bankofcanada.ca/2012/06/fad-press-release-2012-06-05/,0,1.0,1.0,0.0,False,False,True
+2012-07-17,Bank of Canada maintains overnight rate target at 1 per cent,https://www.bankofcanada.ca/2012/07/fad-press-release-2012-07-17/,0,1.0,1.0,0.0,False,False,True
+2012-09-05,Bank of Canada maintains overnight rate target at 1 per cent,https://www.bankofcanada.ca/2012/09/fad-press-release-2012-09-05/,0,1.0,1.0,0.0,False,False,True
+2012-10-23,Bank of Canada maintains overnight rate target at 1 per cent,https://www.bankofcanada.ca/2012/10/fad-press-release-2012-10-23/,0,1.0,1.0,0.0,False,True,True
+2012-12-04,Bank of Canada maintains overnight rate target at 1 per cent,https://www.bankofcanada.ca/2012/12/fad-press-release-2012-12-04/,0,1.0,1.0,0.0,False,False,True
+2013-01-23,Bank of Canada maintains overnight rate target at 1 per cent,https://www.bankofcanada.ca/2013/01/fad-press-release-2013-01-23/,0,1.0,1.0,0.0,True,False,True
+2013-03-06,Bank of Canada maintains overnight rate target at 1 per cent,https://www.bankofcanada.ca/2013/03/fad-press-release-2013-03-06/,0,1.0,1.0,0.0,False,False,True
+2013-04-17,Bank of Canada maintains overnight rate target at 1 per cent,https://www.bankofcanada.ca/2013/04/fad-press-release-2013-04-17/,0,1.0,1.0,0.0,True,False,True
+2013-05-29,Bank of Canada maintains overnight rate target at 1 per cent,https://www.bankofcanada.ca/2013/05/fad-press-release-2013-05-29/,0,1.0,1.0,0.0,False,False,True
+2013-07-17,Bank of Canada maintains overnight rate target at 1 per cent,https://www.bankofcanada.ca/2013/07/fad-press-release-2013-07-17/,0,1.0,1.0,0.0,True,False,True
+2013-09-04,Bank of Canada maintains overnight rate target at 1 per cent,https://www.bankofcanada.ca/2013/09/fad-press-release-2013-09-04/,0,1.0,1.0,0.0,False,False,True
+2013-10-23,Bank of Canada maintains overnight rate target at 1 per cent,https://www.bankofcanada.ca/2013/10/fad-press-release-2013-10-23/,0,1.0,1.0,0.0,True,False,True
+2013-12-04,Bank of Canada maintains overnight rate target at 1 per cent,https://www.bankofcanada.ca/2013/12/fad-press-release-2013-12-04/,0,1.0,1.0,0.0,False,False,True
+2014-01-22,Bank of Canada maintains overnight rate target at 1 per cent,https://www.bankofcanada.ca/2014/01/fad-press-release-2014-01-22/,0,1.0,1.0,0.0,True,False,True
+2014-03-05,Bank of Canada maintains overnight rate target at 1 per cent,https://www.bankofcanada.ca/2014/03/fad-press-release-2014-03-05/,0,1.0,1.0,0.0,False,False,True
+2014-04-16,Bank of Canada maintains overnight rate target at 1 per cent,https://www.bankofcanada.ca/2014/04/fad-press-release-2014-04-16/,0,1.0,1.0,0.0,True,False,True
+2014-06-04,Bank of Canada maintains overnight rate target at 1 per cent,https://www.bankofcanada.ca/2014/06/fad-press-release-2014-06-04/,0,1.0,1.0,0.0,False,False,True
+2014-07-16,Bank of Canada maintains overnight rate target at 1 per cent,https://www.bankofcanada.ca/2014/07/fad-press-release-2014-07-16/,0,1.0,1.0,0.0,True,False,True
+2014-09-03,Bank of Canada maintains overnight rate target at 1 per cent,https://www.bankofcanada.ca/2014/09/fad-press-release-2014-09-03/,0,1.0,1.0,0.0,False,False,True
+2014-10-22,Bank of Canada maintains overnight rate target at 1 per cent,https://www.bankofcanada.ca/2014/10/fad-press-release-2014-10-22/,0,1.0,1.0,0.0,True,False,True
+2014-12-03,Bank of Canada maintains overnight rate target at 1 per cent,https://www.bankofcanada.ca/2014/12/fad-press-release-2014-12-03/,0,1.0,1.0,0.0,False,False,True
+2015-01-21,Bank of Canada lowers overnight rate target to 3/4 per cent,https://www.bankofcanada.ca/2015/01/fad-press-release-2015-01-21/,-1,1.0,0.75,-25.0,True,False,True
+2015-03-04,Bank of Canada maintains overnight rate target at 3/4 per cent,https://www.bankofcanada.ca/2015/03/fad-press-release-2015-03-04/,0,0.75,0.75,0.0,False,False,True
+2015-04-15,Bank of Canada maintains overnight rate target at 3/4 per cent,https://www.bankofcanada.ca/2015/04/fad-press-release-2015-04-15/,0,0.75,0.75,0.0,True,False,True
+2015-05-27,Bank of Canada maintains overnight rate target at 3/4 per cent,https://www.bankofcanada.ca/2015/05/fad-press-release-2015-05-27/,0,0.75,0.75,0.0,False,False,True
+2015-07-15,Bank of Canada lowers overnight rate target to 1/2 per cent,https://www.bankofcanada.ca/2015/07/fad-press-release-2015-07-15/,-1,0.75,0.5,-25.0,True,False,True
+2015-09-09,Bank of Canada maintains overnight rate target at 1/2 per cent,https://www.bankofcanada.ca/2015/09/fad-press-release-2015-09-09/,0,0.5,0.5,0.0,False,False,True
+2015-10-21,Bank of Canada maintains overnight rate target at 1/2 per cent,https://www.bankofcanada.ca/2015/10/fad-press-release-2015-10-21/,0,0.5,0.5,0.0,True,False,True
+2015-12-02,Bank of Canada maintains overnight rate target at 1/2 per cent,https://www.bankofcanada.ca/2015/12/fad-press-release-2015-12-02/,0,0.5,0.5,0.0,False,False,True
+2016-01-20,Bank of Canada maintains overnight rate target at 1/2 per cent,https://www.bankofcanada.ca/2016/01/fad-press-release-2016-01-20/,0,0.5,0.5,0.0,True,False,True
+2016-03-09,Bank of Canada maintains overnight rate target at 1/2 per cent,https://www.bankofcanada.ca/2016/03/fad-press-release-2016-03-09/,0,0.5,0.5,0.0,False,False,True
+2016-04-13,Bank of Canada maintains overnight rate target at 1/2 per cent,https://www.bankofcanada.ca/2016/04/fad-press-release-2016-04-13/,0,0.5,0.5,0.0,True,False,True
+2016-05-25,Bank of Canada maintains overnight rate target at 1/2 per cent,https://www.bankofcanada.ca/2016/05/fad-press-release-2016-05-25/,0,0.5,0.5,0.0,False,False,True
+2016-07-13,Bank of Canada maintains overnight rate target at 1/2 per cent,https://www.bankofcanada.ca/2016/07/fad-press-release-2016-07-13/,0,0.5,0.5,0.0,True,False,True
+2016-09-07,Bank of Canada maintains overnight rate target at 1/2 per cent,https://www.bankofcanada.ca/2016/09/fad-press-release-2016-09-07/,0,0.5,0.5,0.0,False,False,True
+2016-10-19,Bank of Canada maintains overnight rate target at 1/2 per cent,https://www.bankofcanada.ca/2016/10/fad-press-release-2016-10-19/,0,0.5,0.5,0.0,True,False,True
+2016-12-07,Bank of Canada maintains overnight rate target at 1/2 per cent,https://www.bankofcanada.ca/2016/12/fad-press-release-2016-12-07/,0,0.5,0.5,0.0,False,False,True
+2017-01-18,Bank of Canada maintains overnight rate target at 1/2 per cent,https://www.bankofcanada.ca/2017/01/fad-press-release-2017-01-18/,0,0.5,0.5,0.0,True,False,True
+2017-03-01,Bank of Canada maintains overnight rate target at 1/2 per cent,https://www.bankofcanada.ca/2017/03/fad-press-release-2017-03-01/,0,0.5,0.5,0.0,False,False,True
+2017-04-12,Bank of Canada maintains overnight rate target at 1/2 per cent,https://www.bankofcanada.ca/2017/04/fad-press-release-2017-04-12/,0,0.5,0.5,0.0,True,False,True
+2017-05-24,Bank of Canada maintains overnight rate target at 1/2 per cent,https://www.bankofcanada.ca/2017/05/fad-press-release-2017-05-24/,0,0.5,0.5,0.0,False,False,True
+2017-07-12,Bank of Canada increases overnight rate target to 3/4 per cent,https://www.bankofcanada.ca/2017/07/fad-press-release-2017-07-12/,1,0.5,0.75,25.0,True,False,True
+2017-09-06,Bank of Canada increases overnight rate target to 1 per cent,https://www.bankofcanada.ca/2017/09/fad-press-release-2017-09-06/,1,0.75,1.0,25.0,False,False,True
+2017-10-25,Bank of Canada maintains overnight rate target at 1 per cent,https://www.bankofcanada.ca/2017/10/fad-press-release-2017-10-25/,0,1.0,1.0,0.0,True,False,True
+2017-12-06,Bank of Canada maintains overnight rate target at 1 per cent,https://www.bankofcanada.ca/2017/12/fad-press-release-2017-12-06/,0,1.0,1.0,0.0,False,False,True
+2018-01-17,Bank of Canada increases overnight rate target to 1 1/4 per cent,https://www.bankofcanada.ca/2018/01/fad-press-release-2018-01-17/,1,1.0,1.25,25.0,True,False,True
+2018-03-07,Bank of Canada maintains overnight rate target at 1 1/4 per cent,https://www.bankofcanada.ca/2018/03/fad-press-release-2018-03-07/,0,1.25,1.25,0.0,False,False,True
+2018-04-18,Bank of Canada maintains overnight rate target at 1 ¼ per cent,https://www.bankofcanada.ca/2018/04/fad-press-release-2018-04-18/,0,1.25,1.25,0.0,True,False,True
+2018-05-30,Bank of Canada maintains overnight rate target at 1¼ per cent,https://www.bankofcanada.ca/2018/05/fad-press-release-2018-05-30/,0,1.25,1.25,0.0,False,False,True
+2018-07-11,Bank of Canada raises overnight rate target to 1 ½ per cent,https://www.bankofcanada.ca/2018/07/fad-press-release-2018-07-11/,1,1.25,1.5,25.0,True,False,True
+2018-09-05,Bank of Canada maintains overnight rate target at 1 ½ per cent,https://www.bankofcanada.ca/2018/09/fad-press-release-2018-09-05/,0,1.5,1.5,0.0,False,False,True
+2018-10-24,Bank of Canada increases overnight rate target to 1 ¾ per cent,https://www.bankofcanada.ca/2018/10/fad-press-release-2018-10-24/,1,1.5,1.75,25.0,True,False,True
+2018-12-05,Bank of Canada maintains overnight rate target at 1 ¾ per cent,https://www.bankofcanada.ca/2018/12/fad-press-release-2018-12-05/,0,1.75,1.75,0.0,False,False,True
+2019-01-09,Bank of Canada maintains overnight rate target at 1 ¾ per cent,https://www.bankofcanada.ca/2019/01/fad-press-release-2019-01-09/,0,1.75,1.75,0.0,True,False,True
+2019-03-06,Bank of Canada maintains overnight rate target at 1 ¾ per cent,https://www.bankofcanada.ca/2019/03/fad-press-release-2019-03-06/,0,1.75,1.75,0.0,False,False,True
+2019-04-24,Bank of Canada maintains overnight rate target at 1 ¾ per cent,https://www.bankofcanada.ca/2019/04/fad-press-release-2019-04-24/,0,1.75,1.75,0.0,True,False,True
+2019-05-29,Bank of Canada maintains overnight rate target at 1 ¾ per cent,https://www.bankofcanada.ca/2019/05/fad-press-release-2019-05-29/,0,1.75,1.75,0.0,False,False,True
+2019-07-10,Bank of Canada maintains overnight rate target at 1 ¾ percent,https://www.bankofcanada.ca/2019/07/fad-press-release-2019-07-10/,0,1.75,1.75,0.0,True,False,True
+2019-09-04,Bank of Canada maintains overnight rate target at 1 ¾ percent,https://www.bankofcanada.ca/2019/09/fad-press-release-2019-09-04/,0,1.75,1.75,0.0,False,False,True
+2019-10-30,Bank of Canada maintains overnight rate target at 1 ¾ percent,https://www.bankofcanada.ca/2019/10/fad-press-release-2019-10-30/,0,1.75,1.75,0.0,True,True,True
+2019-12-04,Bank of Canada maintains overnight rate target at 1 ¾ percent,https://www.bankofcanada.ca/2019/12/fad-press-release-2019-12-04/,0,1.75,1.75,0.0,False,False,True
+2020-01-22,Bank of Canada maintains overnight rate target at 1 ¾ percent,https://www.bankofcanada.ca/2020/01/fad-press-release-2020-01-22/,0,1.75,1.75,0.0,True,False,True
+2020-03-04,Bank of Canada lowers overnight rate target to 1 ¼ percent,https://www.bankofcanada.ca/2020/03/fad-press-release-2020-03-04/,-1,1.75,1.25,-50.0,False,False,True
+2020-04-15,Bank of Canada maintains overnight rate target and unveils new market operations,https://www.bankofcanada.ca/2020/04/fad-press-release-2020-04-15/,0,0.25,0.25,0.0,True,False,True
+2020-06-03,"Bank of Canada maintains target for the overnight rate, scales back some market operations as financial conditions improve",https://www.bankofcanada.ca/2020/06/fad-press-release-2020-06-03/,0,0.25,0.25,0.0,False,False,True
+2020-07-15,"Bank of Canada will maintain current level of policy rate until inflation objective is achieved, continues program of quantitative easing",https://www.bankofcanada.ca/2020/07/fad-press-release-2020-07-15/,0,0.25,0.25,0.0,True,False,True
+2020-09-09,"Bank of Canada maintains commitment to current level of policy rate, continues program of quantitative easing",https://www.bankofcanada.ca/2020/09/fad-press-release-2020-09-09/,0,0.25,0.25,0.0,False,False,True
+2020-10-28,"Bank of Canada will maintain current level of policy rate until inflation objective is achieved, recalibrates its quantitative easing program",https://www.bankofcanada.ca/2020/10/fad-press-release-2020-10-28/,0,0.25,0.25,0.0,True,False,True
+2020-12-09,"Bank of Canada will maintain current level of policy rate until inflation objective is achieved, continues its quantitative easing program",https://www.bankofcanada.ca/2020/12/fad-press-release-2020-12-09/,0,0.25,0.25,0.0,False,False,True
+2021-01-20,"Bank of Canada will hold current level of policy rate until inflation objective is achieved, continues quantitative easing",https://www.bankofcanada.ca/2021/01/fad-press-release-2021-01-20/,0,0.25,0.25,0.0,True,False,True
+2021-03-10,"Bank of Canada will hold current level of policy rate until inflation objective is sustainably achieved, continues quantitative easing",https://www.bankofcanada.ca/2021/03/fad-press-release-2021-03-10/,0,0.25,0.25,0.0,False,False,True
+2021-04-21,"Bank of Canada will hold current level of policy rate until inflation objective is sustainably achieved, adjusts quantitative easing program",https://www.bankofcanada.ca/2021/04/fad-press-release-2021-04-21/,0,0.25,0.25,0.0,True,False,True
+2021-06-09,"Bank of Canada will hold current level of policy rate until inflation objective is sustainably achieved, continues quantitative easing",https://www.bankofcanada.ca/2021/06/fad-press-release-2021-06-09/,0,0.25,0.25,0.0,False,False,True
+2021-07-14,"Bank of Canada maintains policy rate and forward guidance, adjusts quantitative easing program",https://www.bankofcanada.ca/2021/07/fad-press-release-2021-07-14/,0,0.25,0.25,0.0,True,False,True
+2021-09-08,"Bank of Canada maintains policy rate, continues forward guidance  and current pace of quantitative easing",https://www.bankofcanada.ca/2021/09/fad-press-release-2021-09-08/,0,0.25,0.25,0.0,False,False,True
+2021-10-27,"Bank of Canada maintains policy rate and forward guidance,  ends quantitative easing",https://www.bankofcanada.ca/2021/10/fad-press-release-2021-10-27/,0,0.25,0.25,0.0,True,False,True
+2021-12-08,Bank of Canada maintains policy rate and forward guidance,https://www.bankofcanada.ca/2021/12/fad-press-release-2021-12-08/,0,0.25,0.25,0.0,False,False,True
+2022-01-26,"Bank of Canada maintains policy rate, removes exceptional forward guidance",https://www.bankofcanada.ca/2022/01/fad-press-release-2022-01-26/,0,0.25,0.25,0.0,True,True,True
+2022-03-02,Bank of Canada increases policy interest rate,https://www.bankofcanada.ca/2022/03/fad-press-release-2022-03-02/,1,0.25,0.5,25.0,False,False,True
+2022-04-13,"Bank of Canada increases policy interest rate by 50 basis points, begins quantitative tightening",https://www.bankofcanada.ca/2022/04/fad-press-release-2022-04-13/,1,0.5,1.0,50.0,True,False,True
+2022-06-01,"Bank of Canada increases policy interest rate by 50 basis points, continues quantitative tightening",https://www.bankofcanada.ca/2022/06/fad-press-release-2022-06-01/,1,1.0,1.5,50.0,False,False,True
+2022-07-13,"Bank of Canada increases policy interest rate by 100 basis points, continues quantitative tightening",https://www.bankofcanada.ca/2022/07/fad-press-release-2022-07-13/,1,1.5,2.5,100.0,True,False,True
+2022-09-07,"Bank of Canada increases policy interest rate by 75 basis points,  continues quantitative tightening",https://www.bankofcanada.ca/2022/09/fad-press-release-2022-09-07/,1,2.5,3.25,75.0,False,False,True
+2022-10-26,"Bank of Canada increases policy interest rate by 50 basis points, continues quantitative tightening",https://www.bankofcanada.ca/2022/10/fad-press-release-2022-10-26/,1,3.25,3.75,50.0,True,False,True
+2022-12-07,"Bank of Canada increases policy interest rate by 50 basis points,  continues quantitative tightening",https://www.bankofcanada.ca/2022/12/fad-press-release-2022-12-07/,1,3.75,4.25,50.0,False,False,True
+2023-01-25,"Bank of Canada increases policy interest rate by 25 basis points, continues quantitative tightening",https://www.bankofcanada.ca/2023/01/fad-press-release-2023-01-25/,1,4.25,4.5,25.0,True,False,True
+2023-03-08,"Bank of Canada maintains policy rate, continues quantitative tightening",https://www.bankofcanada.ca/2023/03/fad-press-release-2023-03-08/,0,4.5,4.5,0.0,False,False,True
+2023-04-12,"Bank of Canada maintains policy rate, continues quantitative tightening",https://www.bankofcanada.ca/2023/04/fad-press-release-2023-04-12/,0,4.5,4.5,0.0,True,False,True
+2023-06-07,"Bank of Canada raises policy rate 25 basis points, continues quantitative tightening",https://www.bankofcanada.ca/2023/06/fad-press-release-2023-06-07/,1,4.5,4.75,25.0,False,False,True
+2023-07-12,"Bank of Canada raises policy rate 25 basis points, continues quantitative tightening",https://www.bankofcanada.ca/2023/07/fad-press-release-2023-07-12/,1,4.75,5.0,25.0,True,False,True
+2023-09-06,"Bank of Canada maintains policy rate, continues quantitative tightening",https://www.bankofcanada.ca/2023/09/fad-press-release-2023-09-06/,0,5.0,5.0,0.0,False,False,True
+2023-10-25,"Bank of Canada maintains policy rate, continues quantitative tightening",https://www.bankofcanada.ca/2023/10/fad-press-release-2023-10-25/,0,5.0,5.0,0.0,True,False,True
+2023-12-06,"Bank of Canada maintains policy rate, continues quantitative tightening",https://www.bankofcanada.ca/2023/12/fad-press-release-2023-12-06/,0,5.0,5.0,0.0,False,False,True
+2024-01-24,"Bank of Canada maintains policy rate, continues quantitative tightening",https://www.bankofcanada.ca/2024/01/fad-press-release-2024-01-24/,0,5.0,5.0,0.0,True,False,True
+2024-03-06,"Bank of Canada maintains policy rate, continues quantitative tightening",https://www.bankofcanada.ca/2024/03/fad-press-release-2024-03-06/,0,5.0,5.0,0.0,False,False,True
+2024-04-10,"Bank of Canada maintains policy rate, continues quantitative tightening",https://www.bankofcanada.ca/2024/04/fad-press-release-2024-04-10/,0,5.0,5.0,0.0,True,False,True
+2024-06-05,Bank of Canada reduces policy rate by 25 basis points,https://www.bankofcanada.ca/2024/06/fad-press-release-2024-06-05/,-1,5.0,4.75,-25.0,False,False,True
+2024-07-24,Bank of Canada reduces policy rate by 25 basis points to 4½%,https://www.bankofcanada.ca/2024/07/fad-press-release-2024-07-24/,-1,4.75,4.5,-25.0,True,False,True
+2024-09-04,Bank of Canada reduces policy rate by 25 basis points to 4¼%,https://www.bankofcanada.ca/2024/09/fad-press-release-2024-09-04/,-1,4.5,4.25,-25.0,False,False,True
+2024-10-23,Bank of Canada reduces policy rate by 50 basis points to 3¾%,https://www.bankofcanada.ca/2024/10/fad-press-release-2024-10-23/,-1,4.25,3.75,-50.0,True,False,True
+2024-12-11,Bank of Canada reduces policy rate by 50 basis points to 3¼%,https://www.bankofcanada.ca/2024/12/fad-press-release-2024-12-11/,-1,3.75,3.25,-50.0,False,False,True
+2025-01-29,"Bank of Canada reduces policy rate by 25 basis points to 3%, announces end of quantitative tightening",https://www.bankofcanada.ca/2025/01/fad-press-release-2025-01-29/,-1,3.25,3.0,-25.0,True,True,True
+2025-03-12,Bank of Canada reduces policy rate by 25 basis points to 2¾%,https://www.bankofcanada.ca/2025/03/fad-press-release-2025-03-12/,-1,3.0,2.75,-25.0,False,False,True
+2025-04-16,Bank of Canada holds policy rate at 2¾%,https://www.bankofcanada.ca/2025/04/fad-press-release-2025-04-16/,0,2.75,2.75,0.0,True,False,True
+2025-06-04,Bank of Canada holds policy rate at 2¾%,https://www.bankofcanada.ca/2025/06/fad-press-release-2025-06-04/,0,2.75,2.75,0.0,False,False,True
+2025-07-30,Bank of Canada holds policy rate at 2¾%,https://www.bankofcanada.ca/2025/07/fad-press-release-2025-07-30/,0,2.75,2.75,0.0,True,True,True
+2025-09-17,Bank of Canada lowers policy rate to 2½%,https://www.bankofcanada.ca/2025/09/fad-press-release-2025-09-17/,-1,2.75,2.5,-25.0,False,True,True
+2025-10-29,Bank of Canada lowers policy rate to 2¼%,https://www.bankofcanada.ca/2025/10/fad-press-release-2025-10-29/,-1,2.5,2.25,-25.0,True,True,True
+2025-12-10,Bank of Canada maintains policy rate at 2¼%,https://www.bankofcanada.ca/2025/12/fad-press-release-2025-12-10/,0,2.25,2.25,0.0,False,True,True
+2026-01-28,Bank of Canada maintains policy rate at 2¼%,https://www.bankofcanada.ca/2026/01/fad-press-release-2026-01-28/,0,2.25,2.25,0.0,True,True,True
+2026-03-18,Bank of Canada maintains policy rate at 2¼%,https://www.bankofcanada.ca/2026/03/fad-press-release-2026-03-18/,0,2.25,2.25,0.0,False,True,True
+2026-04-29,Bank of Canada maintains policy rate at 2¼%,https://www.bankofcanada.ca/2026/04/fad-press-release-2026-04-29/,0,2.25,2.25,0.0,True,True,True
+2026-06-10,Bank of Canada maintains the policy rate at 2¼%,https://www.bankofcanada.ca/2026/06/fad-press-release-2026-06-10/,0,2.25,2.25,0.0,False,False,True
+2026-07-15,Bank of Canada maintains the policy rate at 2¼%,https://www.bankofcanada.ca/2026/07/fad-press-release-2026-07-15/,0,2.25,2.25,0.0,True,False,True
+2026-09-02,Bank of Canada maintains the policy rate at 2¼%,https://www.bankofcanada.ca/2026/09/fad-press-release-2026-09-02/,0,2.25,2.25,0.0,False,False,True
+2026-10-28,Bank of Canada raises the policy rate by 25 basis points to 2½%,https://www.bankofcanada.ca/2026/10/fad-press-release-2026-10-28/,1,2.25,2.5,25.0,True,True,True
+2026-12-09,Bank of Canada raises the policy rate by 25 basis points to 2¾%,https://www.bankofcanada.ca/2026/12/fad-press-release-2026-12-09/,1,2.5,2.75,25.0,False,True,True

@@ -25,6 +25,10 @@ DOSSIER_FIGURES = RACINE / "article" / "figures"
 FIGURES_ATTENDUES = (
     "tone_vs_rate.png",
     "tone_episodes_macklem.png",
+    "effet_du_ton.png",
+    "volatilite_annonces.png",
+    "taux_et_bourse.png",
+    "courbe_specifications.png",
 )
 
 # Une figure matplotlib valide pese quelques dizaines de kilo-octets. Un

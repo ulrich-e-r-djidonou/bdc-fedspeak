@@ -35,3 +35,6 @@ Thumbs.db
 *.toc
 *.bbl
 *.blg
+
+# Données tierces téléchargées à l'exécution (licences qui interdisent la redistribution)
+data/externe/

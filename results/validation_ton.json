@@ -1,0 +1,152 @@
+{
+  "supervise": {
+    "exactitude": 0.645,
+    "f1_macro": 0.6416674287665262,
+    "rappel": {
+      "dovish": 0.7031,
+      "neutral": 0.6137,
+      "hawkish": 0.6339
+    },
+    "precision": {
+      "dovish": 0.5435,
+      "neutral": 0.7575,
+      "hawkish": 0.6339
+    },
+    "part_reperee": 0.8372943327239488,
+    "part_bon_sens": 0.8013100436681223,
+    "matrice": [
+      [
+        206,
+        48,
+        39
+      ],
+      [
+        121,
+        278,
+        54
+      ],
+      [
+        52,
+        41,
+        161
+      ]
+    ]
+  },
+  "lexique": {
+    "exactitude": 0.498,
+    "f1_macro": 0.403905929574043,
+    "rappel": {
+      "dovish": 0.2628,
+      "neutral": 0.8411,
+      "hawkish": 0.1575
+    },
+    "precision": {
+      "dovish": 0.4936,
+      "neutral": 0.4903,
+      "hawkish": 0.597
+    },
+    "part_reperee": 0.2760511882998172,
+    "part_bon_sens": 0.7748344370860927,
+    "matrice": [
+      [
+        77,
+        203,
+        13
+      ],
+      [
+        58,
+        381,
+        14
+      ],
+      [
+        21,
+        193,
+        40
+      ]
+    ]
+  },
+  "lexique_origine": {
+    "exactitude": 0.495,
+    "f1_macro": 0.3563884055741939,
+    "rappel": {
+      "dovish": 0.1741,
+      "neutral": 0.9249,
+      "hawkish": 0.0984
+    },
+    "precision": {
+      "dovish": 0.5484,
+      "neutral": 0.4833,
+      "hawkish": 0.625
+    },
+    "part_reperee": 0.1809872029250457,
+    "part_bon_sens": 0.7676767676767676,
+    "matrice": [
+      [
+        51,
+        235,
+        7
+      ],
+      [
+        26,
+        419,
+        8
+      ],
+      [
+        16,
+        213,
+        25
+      ]
+    ]
+  },
+  "toujours_neutre": {
+    "exactitude": 0.453,
+    "f1_macro": 0.20784583620096353,
+    "rappel": {
+      "dovish": 0.0,
+      "neutral": 1.0,
+      "hawkish": 0.0
+    },
+    "precision": {
+      "dovish": null,
+      "neutral": 0.453,
+      "hawkish": null
+    },
+    "part_reperee": 0.0,
+    "part_bon_sens": null,
+    "matrice": [
+      [
+        0,
+        293,
+        0
+      ],
+      [
+        0,
+        453,
+        0
+      ],
+      [
+        0,
+        254,
+        0
+      ]
+    ]
+  },
+  "ecart_f1_supervise_moins_lexique": {
+    "bas": 0.19526266079781943,
+    "haut": 0.2787350318100115
+  },
+  "temporalite_exactitude": 0.825,
+  "n_phrases": 1000,
+  "annees": [
+    2011,
+    2024
+  ],
+  "correlation_lexique_supervise": {
+    "jusqu_au_gel": 0.604893945547028,
+    "ensemble": 0.5893432847113947
+  },
+  "correlation_avec_decision": {
+    "lexique": 0.5310934261495357,
+    "supervise": 0.5397420986859217
+  }
+}

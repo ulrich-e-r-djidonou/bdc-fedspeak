@@ -8,8 +8,12 @@ Méthode : pour chaque bigramme et trigramme, calcule le ratio de fréquence
 relative entre communiqués hawkish (hausse de taux) et dovish (baisse).
 Les termes avec ratio élevé sont des candidats hawkish, les bas dovish.
 
-Sortie console : top 30 termes hawkish, top 30 dovish, et termes à fort
-écart absolu (souvent les plus utiles).
+Sortie console : top 25 termes hawkish et top 25 dovish.
+
+Attention : jusqu'en décembre 2026, hausses et baisses étaient triées d'après
+des décisions en partie mal datées (docs/corrections.md, point 1). Le lexique
+enrichi en avril 2026 a été réglé sur ce tri. Il reste gelé tel quel : le
+retoucher maintenant ferait perdre les annonces qui le testent hors échantillon.
 """
 
 from __future__ import annotations
@@ -51,14 +55,12 @@ def ngrams(tokens_: list[str], n: int) -> list[str]:
 
 def main() -> None:
     df = pd.read_csv(INPUT, parse_dates=["date"])
-    df["rate_pct"] = pd.to_numeric(df["rate_pct"], errors="coerce")
-    df["rate_change"] = df["rate_pct"].diff()
-    # première ligne sans variation : on l'écarte
-    df = df.dropna(subset=["rate_change"]).copy()
+    # Décision datée par 02b_merge_rates.py. La dernière annonce peut attendre la sienne.
+    df = df.dropna(subset=["rate_change_bp"]).copy()
 
     df["bucket"] = "hold"
-    df.loc[df["rate_change"] >= 0.20, "bucket"] = "hike"
-    df.loc[df["rate_change"] <= -0.20, "bucket"] = "cut"
+    df.loc[df["rate_change_bp"] > 0, "bucket"] = "hike"
+    df.loc[df["rate_change_bp"] < 0, "bucket"] = "cut"
 
     n_hike = (df["bucket"] == "hike").sum()
     n_cut = (df["bucket"] == "cut").sum()

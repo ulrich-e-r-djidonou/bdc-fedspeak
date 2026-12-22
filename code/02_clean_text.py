@@ -8,7 +8,8 @@ Nettoie les communiqués bruts de la BdC :
   4. ajoute des stats : nb mots, nb phrases, longueur après nettoyage
 
 Entrée  : data/raw/boc_press_releases.csv
-Sortie  : data/processed/boc_press_releases_clean.csv
+Sorties : data/processed/boc_press_releases_clean.csv
+          data/processed/textes_manquants.csv (annonces sans texte exploitable)
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw" / "boc_press_releases.csv"
 OUT = ROOT / "data" / "processed" / "boc_press_releases_clean.csv"
+MANQUANTS = ROOT / "data" / "processed" / "textes_manquants.csv"
 OUT.parent.mkdir(parents=True, exist_ok=True)
 
 
@@ -32,20 +34,13 @@ END_MARKER_RE = re.compile(
     r"\bContent Type\(s\)\s*:.*$",
     re.I | re.S,
 )
-START_MARKERS = [
-    "The Bank of Canada today",
-    "La Banque du Canada a annoncé",
-    "Today, the Bank of Canada",
-]
+START_RE = re.compile(r"The Bank of Canada (?:today|is \w+ing its target)")
 
 
 def find_start(text: str) -> int:
-    """Indice du premier marqueur de début connu, sinon 0."""
-    for marker in START_MARKERS:
-        idx = text.find(marker)
-        if idx >= 0:
-            return idx
-    return 0
+    """Indice de la première phrase du communiqué, sinon 0."""
+    m = START_RE.search(text)
+    return m.start() if m else 0
 
 
 def clean_one(raw: str) -> str:
@@ -94,9 +89,14 @@ def main() -> None:
 
     # filtrer : garder uniquement les communiqués avec contenu substantiel
     df_kept = df[df["word_count"] >= 100].sort_values("date").reset_index(drop=True)
-    n_dropped = len(df) - len(df_kept)
-    if n_dropped:
-        print(f"Filtrés : {n_dropped} communiqués avec < 100 mots après nettoyage")
+    # Une annonce sans texte ne disparaît pas en silence : elle est listée, et
+    # verifier_donnees.py échoue tant que la liste n'est pas vide.
+    manquants = df[df["word_count"] < 100].sort_values("date")
+    manquants[["date", "title", "word_count", "url"]].to_csv(
+        MANQUANTS, index=False, encoding="utf-8"
+    )
+    if len(manquants):
+        print(f"Sans texte exploitable : {len(manquants)} annonces, listées dans {MANQUANTS.name}")
 
     cols = ["date", "url", "title", "rate_pct", "word_count", "sentence_count", "clean_len", "body_clean"]
     df_kept[cols].to_csv(OUT, index=False, encoding="utf-8")
