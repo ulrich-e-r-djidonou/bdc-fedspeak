@@ -1,149 +1,102 @@
 """
 06_plot_tone.py
 
-Trace l'indice de ton hawkish/dovish de la BdC sur la période 2009-2026,
-superposé au taux directeur. Annote les épisodes-clés.
+Trace le ton des communiqués et le taux cible, sur toute la période puis
+depuis 2022. Le taux et le ton ont chacun leur cadre : deux échelles sur un
+même cadre feraient apparaître une corrélation choisie par le dessinateur.
 
-Sortie : article/figures/tone_vs_rate.png
-         article/figures/tone_episodes.png (zoom sur le cycle Macklem)
+Les bornes de l'axe suivent les données. Figées à juin 2026, elles cachaient
+les cinq dernières annonces, dont les deux hausses de l'automne.
+
+Sorties : article/figures/tone_vs_rate.png
+          article/figures/tone_episodes_macklem.png
 """
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parent.parent
-TONE_PATH = ROOT / "data" / "processed" / "tone_index.csv"
-MARKET_PATH = ROOT / "data" / "market" / "market_series_wide.csv"
-FIG_DIR = ROOT / "article" / "figures"
-FIG_DIR.mkdir(parents=True, exist_ok=True)
+from commun import (DECISIONS_AVANT_V39079, GEL_LEXIQUE, charger_annonces, charger_marche,
+                    console_utf8, nombre_fr)
+from estimation import centrer_reduire
+from panneau import charger_tons
+from style_figures import (COULEUR_TON, ENCRE, GRIS, NOM_TON, SECOND, axe_fr, enregistrer)
 
-EPISODES = [
-    ("2008-10", "2009-12", "Crise financière"),
-    ("2015-01", "2015-12", "Choc pétrolier"),
-    ("2020-03", "2020-06", "COVID"),
-    ("2022-03", "2023-07", "Resserrement Macklem"),
-    ("2024-06", "2026-04", "Détente Macklem"),
-]
+MARGE = pd.DateOffset(days=60)
 
 
-def load() -> tuple[pd.DataFrame, pd.DataFrame]:
-    tone = pd.read_csv(TONE_PATH, parse_dates=["date"])
-    market = pd.read_csv(MARKET_PATH, parse_dates=["date"])
-    return tone, market
+def taux_cible() -> pd.Series:
+    """Taux cible quotidien, prolongé avant avril 2009 par les trois premières décisions."""
+    debut = pd.Series({pd.Timestamp(d): apres for d, (_, apres) in DECISIONS_AVANT_V39079.items()})
+    s = charger_marche()["OvernightTarget"].dropna()
+    return pd.concat([debut[debut.index < s.index[0]], s])
 
 
-def plot_overview(tone: pd.DataFrame, market: pd.DataFrame) -> Path:
-    fig, ax = plt.subplots(figsize=(12, 5))
-
-    # bandes des épisodes en arrière-plan
-    for start, end, label in EPISODES:
-        ax.axvspan(pd.Timestamp(start), pd.Timestamp(end), alpha=0.10, color="gray")
-        x_label = pd.Timestamp(start) + (pd.Timestamp(end) - pd.Timestamp(start)) / 2
-        ax.text(x_label, 1.08, label, ha="center", fontsize=8, color="dimgray")
-
-    # ligne d'origine
-    ax.axhline(0, color="black", linewidth=0.6, alpha=0.6)
-
-    # ton, par observation, coloré selon hawkish/dovish
-    hawkish = tone[tone["tone_score_net"] > 0]
-    dovish = tone[tone["tone_score_net"] < 0]
-    neutral = tone[tone["tone_score_net"] == 0]
-
-    ax.scatter(hawkish["date"], hawkish["tone_score_net"],
-               s=18, color="#c0392b", label="Hawkish", zorder=3)
-    ax.scatter(dovish["date"], dovish["tone_score_net"],
-               s=18, color="#2c5dbd", label="Dovish", zorder=3)
-    ax.scatter(neutral["date"], neutral["tone_score_net"],
-               s=18, color="lightgray", label="Neutre", zorder=3)
-
-    # taux directeur sur axe secondaire
-    rate = market[["date", "OvernightTarget"]].dropna()
-    ax2 = ax.twinx()
-    ax2.plot(rate["date"], rate["OvernightTarget"],
-             color="#5a5a5a", linewidth=1.2, alpha=0.7, label="Taux directeur (axe droit)")
-    ax2.set_ylabel("Taux directeur (%)", color="#5a5a5a")
-    ax2.tick_params(axis="y", labelcolor="#5a5a5a")
-    ax2.set_ylim(-0.5, 6)
-
-    ax.set_xlim(pd.Timestamp("2008-10-01"), pd.Timestamp("2026-06-01"))
-    ax.set_ylim(-1.15, 1.15)
-    ax.set_ylabel("Indice de ton (net hawkish - dovish)")
-    ax.set_xlabel("")
-    ax.set_title("Indice de ton des communiqués de la Banque du Canada (2009-2026)",
-                 fontsize=12, pad=15)
-    ax.xaxis.set_major_locator(mdates.YearLocator(2))
-    ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
-    ax.legend(loc="lower left", fontsize=8, framealpha=0.9)
-    ax.grid(True, alpha=0.3)
-
-    plt.tight_layout()
-    out = FIG_DIR / "tone_vs_rate.png"
-    plt.savefig(out, dpi=150, bbox_inches="tight")
-    plt.close()
-    return out
+def cadre_taux(ax, taux: pd.Series) -> None:
+    ax.step(taux.index, taux, where="post", color=ENCRE, linewidth=1.6)
+    ax.set_title("Taux cible du financement à un jour (%)")
+    ax.set_ylim(0, 5.5)
+    axe_fr(ax.yaxis)
 
 
-def plot_macklem_zoom(tone: pd.DataFrame, market: pd.DataFrame) -> Path:
-    fig, ax = plt.subplots(figsize=(12, 5))
+def tracer_ensemble(tons: pd.DataFrame, taux: pd.Series):
+    fig, axes = plt.subplots(3, 1, figsize=(9.5, 7), sharex=True,
+                             gridspec_kw={"height_ratios": [1, 1.1, 1.1], "hspace": 0.32})
+    cadre_taux(axes[0], taux)
+    for ax, ton in zip(axes[1:], COULEUR_TON):
+        ax.axhline(0, color=GRIS, linewidth=1)
+        ax.vlines(tons["date"], 0, tons[ton], color=COULEUR_TON[ton], linewidth=1.1, alpha=0.45)
+        ax.plot(tons["date"], tons[ton], "o", markersize=3.6, color=COULEUR_TON[ton],
+                markeredgecolor="white", markeredgewidth=0.5)
+        ax.set_title(NOM_TON[ton] + " : positif = restrictif, négatif = accommodant")
+        axe_fr(ax.yaxis, 1, signe=True)
+    axes[1].set_ylim(-1.12, 1.12)
+    axes[2].set_xlim(tons["date"].min() - MARGE, max(tons["date"].max(), taux.index[-1]) + MARGE)
+    axes[2].xaxis.set_major_locator(mdates.YearLocator(2))
+    axes[2].xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
+    return enregistrer(fig, "tone_vs_rate.png")
 
-    sub = tone[(tone["date"] >= "2022-01-01") & (tone["date"] <= "2026-06-01")].copy()
-    rate = market[(market["date"] >= "2022-01-01") & (market["date"] <= "2026-06-01")][["date", "OvernightTarget"]].dropna()
 
-    # barres de ton
-    colors = ["#c0392b" if v > 0 else ("#2c5dbd" if v < 0 else "lightgray")
-              for v in sub["tone_score_net"]]
-    ax.bar(sub["date"], sub["tone_score_net"], width=12, color=colors, alpha=0.85, label="_nolegend_")
-    ax.axhline(0, color="black", linewidth=0.6, alpha=0.6)
+def tracer_depuis_2022(tons: pd.DataFrame, taux: pd.Series, annonces: pd.DataFrame):
+    debut = pd.Timestamp("2022-01-01")
+    fig, (haut, bas) = plt.subplots(2, 1, figsize=(9.5, 6), sharex=True,
+                                    gridspec_kw={"height_ratios": [1, 1.6], "hspace": 0.2})
+    cadre_taux(haut, taux[taux.index >= debut])
 
-    # taux directeur
-    ax2 = ax.twinx()
-    ax2.plot(rate["date"], rate["OvernightTarget"],
-             color="black", linewidth=1.5, label="Taux directeur (axe droit)")
-    ax2.set_ylabel("Taux directeur (%)")
-    ax2.set_ylim(0, 6)
+    # Écarts-types calculés sur toute la période : les deux mesures deviennent comparables.
+    z = tons.assign(**{t: centrer_reduire(tons[t]) for t in COULEUR_TON})
+    z = z[z["date"] >= debut]
+    bas.axhline(0, color=GRIS, linewidth=1)
+    for ton, couleur in COULEUR_TON.items():
+        bas.plot(z["date"], z[ton], "-o", color=couleur, linewidth=1.6, markersize=5,
+                 markeredgecolor="white", markeredgewidth=0.8, label=NOM_TON[ton])
+    bas.axvline(GEL_LEXIQUE, color=SECOND, linewidth=1.2, linestyle=(0, (6, 4)))
+    bornes = z[list(COULEUR_TON)].to_numpy()
+    bas.set_ylim(np.nanmin(bornes) - 0.35, np.nanmax(bornes) + 0.35)
+    bas.annotate("dernier ajustement\ndu lexique", xy=(GEL_LEXIQUE, np.nanmax(bornes)), xytext=(-6, 0),
+                 textcoords="offset points", ha="right", va="top", fontsize=8, color=SECOND)
+    bas.set_title("Ton des communiqués, en écarts-types de la période 2009 à aujourd'hui")
+    axe_fr(bas.yaxis, signe=True)
+    bas.legend(loc="lower left", ncols=2, fontsize=8.5, bbox_to_anchor=(0, -0.24))
 
-    # annotations sur changements de taux ≥ 25 bp
-    big = sub[sub["rate_change_bp"].abs() >= 25].copy()
-    for _, row in big.iterrows():
-        sign = "+" if row["rate_change_bp"] > 0 else ""
-        ax2.annotate(f"{sign}{int(row['rate_change_bp'])} bp",
-                     xy=(row["date"], row["rate_pct"]),
-                     xytext=(0, 8), textcoords="offset points",
-                     fontsize=7, ha="center", color="black")
-
-    ax.set_xlim(pd.Timestamp("2022-01-01"), pd.Timestamp("2026-06-01"))
-    ax.set_ylim(-1.15, 1.15)
-    ax.set_ylabel("Indice de ton")
-    ax.set_xlabel("")
-    ax.set_title("Cycle Macklem : ton des communiqués et trajectoire du taux directeur (2022-2026)",
-                 fontsize=12, pad=15)
-    ax.xaxis.set_major_locator(mdates.MonthLocator(bymonth=[1, 7]))
-    ax.xaxis.set_major_formatter(mdates.DateFormatter("%b %Y"))
-    plt.setp(ax.get_xticklabels(), rotation=30, ha="right")
-    ax.grid(True, alpha=0.3, axis="y")
-
-    plt.tight_layout()
-    out = FIG_DIR / "tone_episodes_macklem.png"
-    plt.savefig(out, dpi=150, bbox_inches="tight")
-    plt.close()
-    return out
+    dernier = annonces.dropna(subset=["taux_apres"]).iloc[-1]
+    haut.annotate(f"{nombre_fr(dernier['taux_apres'])} %", xy=(taux.index[-1], dernier["taux_apres"]),
+                  xytext=(0, 6), textcoords="offset points", ha="right", fontsize=8.5, color=ENCRE)
+    bas.set_xlim(debut - pd.DateOffset(days=15), max(tons["date"].max(), taux.index[-1]) + MARGE)
+    bas.xaxis.set_major_locator(mdates.YearLocator())
+    bas.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
+    return enregistrer(fig, "tone_episodes_macklem.png")
 
 
 def main() -> None:
-    tone, market = load()
-    print(f"Ton : {len(tone)} obs, {tone['date'].min().date()} à {tone['date'].max().date()}")
-    print(f"Marché : {len(market)} jours")
-
-    p1 = plot_overview(tone, market)
-    p2 = plot_macklem_zoom(tone, market)
-    print(f"\nGraphiques écrits :")
-    print(f"  {p1}")
-    print(f"  {p2}")
+    console_utf8()
+    tons, taux, annonces = charger_tons(), taux_cible(), charger_annonces()
+    print(f"Ton : {len(tons)} communiqués, jusqu'au {tons['date'].max().date()}")
+    tracer_ensemble(tons, taux)
+    tracer_depuis_2022(tons, taux, annonces)
 
 
 if __name__ == "__main__":
