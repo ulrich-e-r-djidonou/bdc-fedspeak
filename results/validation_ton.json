@@ -142,11 +142,11 @@
     2024
   ],
   "correlation_lexique_supervise": {
-    "jusqu_au_gel": 0.604893945547028,
-    "ensemble": 0.5893432847113947
+    "jusqu_au_gel": 0.6048939455453205,
+    "ensemble": 0.5893432847139721
   },
   "correlation_avec_decision": {
     "lexique": 0.5310934261495357,
-    "supervise": 0.5397420986859217
+    "supervise": 0.539742098683959
   }
 }
